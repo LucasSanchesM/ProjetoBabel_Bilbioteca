@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Babel — Entrar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Spectral:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* paleta extraída da gravura da Torre de Babel: papel envelhecido + tinta sépia */
+    --ink:      #241B10;   /* tinta mais escura do entalhe */
+    --ink-2:    #332616;   /* sépia profundo dos vãos da torre */
+    --parchment:#E8DCB8;   /* papel envelhecido, tom claro da gravura */
+    --parchment-2:#DACB9C; /* papel em sombra */
+    --brass:    #8C6B3E;   /* traço médio da tinta, tom terracota-sépia */
+    --gold:     #B99B5E;   /* realce claro, luz do céu na gravura */
+    --oxblood:  #6E4A28;   /* marrom-terra, substitui o vinho por um tom fiel à gravura */
+    --oxblood-2:#82603A;
+    --ink-text: #2E2113;
+    --muted:    #8A7A57;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:'Spectral', serif;
+    background:var(--ink);
+    color:var(--parchment);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .stage{
+    min-height:100vh;
+    display:grid;
+    grid-template-columns: 1.15fr 1fr;
+  }
+
+  /* ---------- LEFT: the infinite library ---------- */
+  .tower{
+    position:relative;
+    background:
+      radial-gradient(ellipse at 50% 18%, rgba(185,155,94,0.10), transparent 55%),
+      linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding: 4.2rem 3.2rem 2.6rem;
+  }
+
+  .brandmark{
+    position:relative;
+    z-index:3;
+    display:flex;
+    align-items:center;
+    gap:0.9rem;
+  }
+  .logo-icon{ flex-shrink:0; }
+  .brandmark .mark{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size: 2.1rem;
+    letter-spacing: 0.14em;
+    text-transform:uppercase;
+    color: var(--gold);
+  }
+  .brandmark .sub{
+    margin-top:0.4rem;
+    font-family:'Inter', sans-serif;
+    font-size:0.72rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color: var(--muted);
+  }
+
+  .spiral-wrap{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #spiral{
+    width: min(720px, 78%);
+    height:auto;
+    opacity:0.94;
+  }
+
+  .tower-copy{
+    position:relative;
+    z-index:3;
+    max-width: 30rem;
+  }
+  .tower-copy h1{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:500;
+    font-style:italic;
+    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+    line-height:1.35;
+    margin:0 0 0.9rem;
+    color: var(--parchment);
+  }
+  .tower-copy p{
+    font-family:'Inter', sans-serif;
+    font-size:0.86rem;
+    line-height:1.7;
+    color: var(--muted);
+    margin:0;
+    max-width: 28rem;
+  }
+
+  /* ---------- RIGHT: the card catalog ---------- */
+  .desk{
+    background: var(--parchment);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(43,32,19,0.05) 1px, transparent 1px);
+    background-size: 22px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 3rem 2rem;
+    color: var(--ink-text);
+  }
+
+  .card{
+    width:100%;
+    max-width: 25rem;
+  }
+
+  .eyebrow{
+    font-family:'Inter', sans-serif;
+    font-size:0.68rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color: var(--brass);
+    margin:0 0 0.5rem;
+  }
+
+  .card h2{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:2.1rem;
+    margin:0 0 1.8rem;
+    color: var(--ink-text);
+  }
+
+  .tabs{
+    display:flex;
+    border-bottom: 1px solid rgba(43,32,19,0.18);
+    margin-bottom: 1.8rem;
+  }
+  .tab{
+    font-family:'Inter', sans-serif;
+    font-size:0.82rem;
+    font-weight:600;
+    letter-spacing:0.04em;
+    background:none;
+    border:none;
+    padding: 0.7rem 0.2rem;
+    margin-right: 1.6rem;
+    color: var(--muted);
+    cursor:pointer;
+    position:relative;
+    top:1px;
+  }
+  .tab[aria-selected="true"]{
+    color: var(--oxblood);
+    border-bottom: 2px solid var(--oxblood);
+  }
+
+  .panel{ display:none; animation: fade 0.35s ease; }
+  .panel.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .field{
+    margin-bottom: 1.35rem;
+  }
+  .field label{
+    display:block;
+    font-family:'Inter', sans-serif;
+    font-size:0.72rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color: var(--muted);
+    margin-bottom:0.45rem;
+  }
+  .field input{
+    width:100%;
+    border:none;
+    border-bottom: 1px solid rgba(43,32,19,0.3);
+    background:transparent;
+    padding: 0.5rem 0.1rem;
+    font-family:'Spectral', serif;
+    font-size:1rem;
+    color: var(--ink-text);
+    outline:none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .field input::placeholder{ color: rgba(43,32,19,0.32); }
+  .field input:focus{
+    border-bottom-color: var(--oxblood);
+    box-shadow: 0 1px 0 0 var(--oxblood);
+  }
+
+  .row-between{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-family:'Inter', sans-serif;
+    font-size:0.78rem;
+    color: var(--muted);
+    margin: -0.4rem 0 1.6rem;
+  }
+  .row-between a{
+    color: var(--brass);
+    text-decoration:none;
+    border-bottom: 1px solid transparent;
+  }
+  .row-between a:hover{ border-bottom-color: var(--brass); }
+
+  .checkline{
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+  }
+  .checkline input{ accent-color: var(--oxblood); }
+
+  button.submit{
+    width:100%;
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:0.86rem;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    padding:0.85rem 1rem;
+    background: var(--oxblood);
+    color: var(--parchment);
+    border: 1px solid var(--oxblood);
+    border-radius:2px;
+    cursor:pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  button.submit:hover{ background: var(--oxblood-2); }
+  button.submit:active{ transform: translateY(1px); }
+  button.submit:focus-visible,
+  .tab:focus-visible,
+  .field input:focus-visible{
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:0.75rem;
+    margin: 1.7rem 0 1.3rem;
+    color: var(--muted);
+    font-family:'Inter', sans-serif;
+    font-size:0.72rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  .divider::before, .divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background: rgba(43,32,19,0.18);
+  }
+
+  .toast{
+    position: fixed;
+    left:50%;
+    bottom: 2rem;
+    transform: translate(-50%, 20px);
+    background: var(--ink);
+    color: var(--gold);
+    font-family:'Inter', sans-serif;
+    font-size:0.82rem;
+    padding: 0.8rem 1.3rem;
+    border-radius: 3px;
+    border: 1px solid rgba(185,155,94,0.35);
+    opacity:0;
+    pointer-events:none;
+    transition: all 0.3s ease;
+    z-index: 10;
+  }
+  .toast.show{
+    opacity:1;
+    transform: translate(-50%, 0);
+  }
+
+  .foot-note{
+    margin-top:1.6rem;
+    font-family:'Inter', sans-serif;
+    font-size:0.78rem;
+    color: var(--muted);
+    text-align:center;
+  }
+  .foot-note a{ color: var(--oxblood); text-decoration:none; font-weight:600; }
+
+  @media (max-width: 880px){
+    .stage{ grid-template-columns: 1fr; }
+    .tower{ padding: 2.2rem 1.6rem 1.8rem; min-height: 44vh; }
+    .spiral-wrap{ opacity:0.5; }
+    .tower-copy{ display:none; }
+    .desk{ padding: 2.4rem 1.4rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .panel{ animation:none; }
+    #spiral *{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="stage">
+    <!-- LEFT: infinite library -->
+    <section class="tower" aria-hidden="false">
+      <div class="brandmark">
+        <svg class="logo-icon" width="46" height="46" viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="23" cy="23" r="22" fill="none" stroke="var(--brass)" stroke-width="0.6" opacity="0.5"/>
+          <!-- anéis decrescentes da torre em espiral, ecoando a gravura -->
+          <path d="M 8 33 A 15 6 0 0 1 38 33" fill="none" stroke="var(--gold)" stroke-width="1.3"/>
+          <path d="M 11 28 A 12 5 0 0 1 35 28" fill="none" stroke="var(--gold)" stroke-width="1.2"/>
+          <path d="M 14 23 A 9 4 0 0 1 32 23" fill="none" stroke="var(--brass)" stroke-width="1.1"/>
+          <path d="M 16.5 18.5 A 6.5 3 0 0 1 29.5 18.5" fill="none" stroke="var(--brass)" stroke-width="1"/>
+          <path d="M 19 14 A 4 2 0 0 1 27 14" fill="none" stroke="var(--parchment)" stroke-width="0.9"/>
+          <!-- rampa que amarra os anéis, como a espiral externa da torre -->
+          <path d="M 8 33 C 6 26, 12 24, 14 23 C 16 21.5, 15 19.5, 16.5 18.5 C 18 17.5, 18.3 15, 19 14"
+                fill="none" stroke="var(--parchment)" stroke-width="0.8" opacity="0.85"/>
+          <line x1="23" y1="10.5" x2="23" y2="8" stroke="var(--gold)" stroke-width="1"/>
+        </svg>
+        <div class="brand-text">
+          <div class="mark">Babel</div>
+          <div class="sub">Livraria &amp; biblioteca</div>
+        </div>
+      </div>
+
+      <div class="spiral-wrap"><svg id="spiral" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg"></svg></div>
+
+      <div class="tower-copy">
+        <h1>"Em algum lugar, entre estas galerias, existe o livro que é a chave e o resumo perfeito de todos os outros."</h1>
+        <p>Cada estante gira em torno da anterior, sem começo nem fim. Entre para continuar de onde sua leitura parou.</p>
+      </div>
+    </section>
+
+    <!-- RIGHT: access -->
+    <section class="desk">
+      <div class="card">
+        <p class="eyebrow">Catálogo pessoal</p>
+        <h2 id="titulo">Bem-vindo de volta</h2>
+
+        <div class="tabs" role="tablist" aria-label="Acesso">
+          <button class="tab" id="tab-login" role="tab" aria-selected="true" aria-controls="painel-login">Entrar</button>
+          <button class="tab" id="tab-cadastro" role="tab" aria-selected="false" aria-controls="painel-cadastro">Criar conta</button>
+        </div>
+
+        <!-- LOGIN -->
+        <form id="painel-login" class="panel active" role="tabpanel" aria-labelledby="tab-login">
+          <div class="field">
+            <label for="login-email">E-mail</label>
+            <input id="login-email" type="email" placeholder="voce@email.com" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="login-senha">Senha</label>
+            <input id="login-senha" type="password" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+          <div class="row-between">
+            <label class="checkline"><input type="checkbox" /> Manter conectado</label>
+            <a href="#">Esqueci a senha</a>
+          </div>
+          <button type="submit" class="submit">Entrar na livraria</button>
+        </form>
+
+        <!-- CADASTRO -->
+        <form id="painel-cadastro" class="panel" role="tabpanel" aria-labelledby="tab-cadastro">
+          <div class="field">
+            <label for="cad-nome">Nome</label>
+            <input id="cad-nome" type="text" placeholder="Como podemos te chamar" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="cad-email">E-mail</label>
+            <input id="cad-email" type="email" placeholder="voce@email.com" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="cad-senha">Senha</label>
+            <input id="cad-senha" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" required minlength="8" />
+          </div>
+          <div class="row-between">
+            <label class="checkline"><input type="checkbox" required /> Aceito os termos da biblioteca</label>
+          </div>
+          <button type="submit" class="submit">Criar minha estante</button>
+        </form>
+
+        <div class="divider">ou</div>
+        <p class="foot-note" id="rodape">
+          Novo por aqui? <a href="#" id="ir-cadastro">Crie sua conta</a>
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // ---------- Tabs ----------
+  const tabLogin = document.getElementById('tab-login');
+  const tabCadastro = document.getElementById('tab-cadastro');
+  const painelLogin = document.getElementById('painel-login');
+  const painelCadastro = document.getElementById('painel-cadastro');
+  const titulo = document.getElementById('titulo');
+  const rodape = document.getElementById('rodape');
+
+  function irPara(qual){
+    const isLogin = qual === 'login';
+    tabLogin.setAttribute('aria-selected', isLogin);
+    tabCadastro.setAttribute('aria-selected', !isLogin);
+    painelLogin.classList.toggle('active', isLogin);
+    painelCadastro.classList.toggle('active', !isLogin);
+    titulo.textContent = isLogin ? 'Bem-vindo de volta' : 'Comece sua coleção';
+    rodape.innerHTML = isLogin
+      ? 'Novo por aqui? <a href="#" id="ir-cadastro">Crie sua conta</a>'
+      : 'Já tem uma estante? <a href="#" id="ir-login">Entrar</a>';
+    document.getElementById(isLogin ? 'ir-cadastro' : 'ir-login')
+      ?.addEventListener('click', (e)=>{ e.preventDefault(); irPara(isLogin ? 'cadastro' : 'login'); });
+  }
+  tabLogin.addEventListener('click', ()=>irPara('login'));
+  tabCadastro.addEventListener('click', ()=>irPara('cadastro'));
+  document.getElementById('ir-cadastro').addEventListener('click', (e)=>{ e.preventDefault(); irPara('cadastro'); });
+
+  // ---------- Toast ----------
+  const toast = document.getElementById('toast');
+  function mostrarToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'), 2600);
+  }
+
+  document.getElementById('painel-login').addEventListener('submit', (e)=>{
+    e.preventDefault();
+    mostrarToast('Tela de front-end — conecte o back-end para autenticar.');
+  });
+  document.getElementById('painel-cadastro').addEventListener('submit', (e)=>{
+    e.preventDefault();
+    mostrarToast('Cadastro pronto no front — falta plugar a API.');
+  });
+
+  // ---------- Infinite library spiral (signature illustration) ----------
+  const svg = document.getElementById('spiral');
+  const NS = 'http://www.w3.org/2000/svg';
+  const cx = 300, cy = 300;
+  const palette = ['#8C6B3E', '#B99B5E', '#6E4A28', '#DACB9C', '#4A3620'];
+  const rings = 13;
+  const spinesPerRing = 16;
+
+  for(let r = 0; r < rings; r++){
+    const radius = 18 + r * 21;
+    const spineLen = 10 + r * 1.6;
+    const spineThickness = 2.4 + r * 0.28;
+    const opacity = 0.18 + (r / rings) * 0.72;
+    const angleOffset = r * (360/spinesPerRing/2);
+
+    for(let s = 0; s < spinesPerRing; s++){
+      const angle = (360 / spinesPerRing) * s + angleOffset;
+      const rad = (angle * Math.PI) / 180;
+      const x = cx + radius * Math.cos(rad);
+      const y = cy + radius * Math.sin(rad);
+
+      const rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('x', -spineThickness/2);
+      rect.setAttribute('y', -spineLen/2);
+      rect.setAttribute('width', spineThickness);
+      rect.setAttribute('height', spineLen);
+      rect.setAttribute('rx', 0.6);
+      rect.setAttribute('fill', palette[(r + s) % palette.length]);
+      rect.setAttribute('opacity', opacity.toFixed(2));
+      rect.setAttribute('transform', `translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${angle + 90})`);
+      svg.appendChild(rect);
+    }
+  }
+
+  // faint concentric guide circles, like gallery rings
+  for(let r = 0; r < rings; r += 3){
+    const radius = 18 + r * 21;
+    const circle = document.createElementNS(NS, 'circle');
+    circle.setAttribute('cx', cx);
+    circle.setAttribute('cy', cy);
+    circle.setAttribute('r', radius);
+    circle.setAttribute('fill', 'none');
+    circle.setAttribute('stroke', '#D9B25C');
+    circle.setAttribute('stroke-opacity', '0.08');
+    svg.insertBefore(circle, svg.firstChild);
+  }
+
+  // slow ambient rotation of the whole spiral
+  const spinGroup = document.createElementNS(NS, 'g');
+  while(svg.firstChild){ spinGroup.appendChild(svg.firstChild); }
+  svg.appendChild(spinGroup);
+  spinGroup.setAttribute('transform-origin', '300 300');
+
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const animate = document.createElementNS(NS, 'animateTransform');
+    animate.setAttribute('attributeName', 'transform');
+    animate.setAttribute('type', 'rotate');
+    animate.setAttribute('from', '0 300 300');
+    animate.setAttribute('to', '360 300 300');
+    animate.setAttribute('dur', '180s');
+    animate.setAttribute('repeatCount', 'indefinite');
+    spinGroup.appendChild(animate);
+  }
+</script>
+</body>
+</html>
