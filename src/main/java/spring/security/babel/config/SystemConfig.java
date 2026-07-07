@@ -36,7 +36,7 @@ public class SystemConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
             http.authorizeHttpRequests(authorize -> authorize
-            .requestMatchers(HttpMethod.POST, "/login").permitAll()
+            .requestMatchers(HttpMethod.POST, "/logar").permitAll()
             .requestMatchers(
                     "/",
                     "/index.html",

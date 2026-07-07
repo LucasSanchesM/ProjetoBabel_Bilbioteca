@@ -6,7 +6,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import spring.security.babel.controler.dtos.CreateUserDto;
+import spring.security.babel.controler.dtos.LogarUserDto;
+import spring.security.babel.controler.dtos.LoginResponse;
 import spring.security.babel.service.UserService;
+
 
 
 @RestController
@@ -27,4 +30,12 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
     
+    @PostMapping("/logar")
+    public ResponseEntity<LoginResponse> login(@RequestBody LogarUserDto logarUserDto) {
+        var response = userService.logar(logarUserDto);
+
+        return ResponseEntity.ok(response);
+    }
+    
+
 }

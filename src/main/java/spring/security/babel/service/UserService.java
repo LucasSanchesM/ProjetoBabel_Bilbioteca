@@ -1,13 +1,21 @@
 package spring.security.babel.service;
 
 import java.time.Instant;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import spring.security.babel.controler.dtos.CreateUserDto;
+import spring.security.babel.controler.dtos.LogarUserDto;
+import spring.security.babel.controler.dtos.LoginResponse;
+import spring.security.babel.entity.Book;
 import spring.security.babel.entity.User;
 import spring.security.babel.repository.UserRepository;
 
@@ -17,13 +25,17 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
-
+    private final JwtEncoder encoder;
     
 
-    public UserService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder) {
+
+
+    public UserService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder, JwtEncoder encoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.encoder = encoder;
     }
+
 
 
 
@@ -39,6 +51,35 @@ public class UserService {
         user.setCreationTimeStamp(Instant.now());
 
         userRepository.save(user);
+    }
+
+    public LoginResponse logar(LogarUserDto logarUserDto){
+        var userExists = userRepository.findByEmail(logarUserDto.email());
+        if(userExists.isEmpty() || !passwordEncoder.matches(logarUserDto.password(), userExists.get().getPassword())){
+            throw new BadCredentialsException("emaill ou senha invalidos");
+        }
+        
+        var now = Instant.now();
+        var expiresIn = 300L;
+
+        var scopes = userExists.get()
+                    .getLivrosEmprestados()
+                    .stream()
+                    .map(Book::getTitulo)
+                    .collect(Collectors.joining(" "));
+
+        var claims = JwtClaimsSet.builder()
+                        .issuer("backend_babel")
+                        .subject(userExists.get().getUserId().toString())
+                        .issuedAt(now)
+                        .expiresAt(now.plusSeconds(expiresIn))
+                        .build();
+
+        var jwtValue = encoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
+
+        var response = new LoginResponse(jwtValue, expiresIn);
+
+        return response;
     }
 
 }
