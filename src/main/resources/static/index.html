@@ -203,6 +203,7 @@
     border-bottom-color: var(--oxblood);
     box-shadow: 0 1px 0 0 var(--oxblood);
   }
+  .field input:disabled{ opacity:0.6; }
 
   .row-between{
     display:flex;
@@ -240,10 +241,15 @@
     border: 1px solid var(--oxblood);
     border-radius:2px;
     cursor:pointer;
-    transition: background 0.2s ease, transform 0.15s ease;
+    transition: background 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
   }
   button.submit:hover{ background: var(--oxblood-2); }
   button.submit:active{ transform: translateY(1px); }
+  button.submit:disabled{
+    opacity:0.6;
+    cursor:not-allowed;
+    transform:none;
+  }
   button.submit:focus-visible,
   .tab:focus-visible,
   .field input:focus-visible{
@@ -269,6 +275,17 @@
     background: rgba(43,32,19,0.18);
   }
 
+  .form-msg{
+    font-family:'Inter', sans-serif;
+    font-size:0.78rem;
+    line-height:1.5;
+    margin: -0.4rem 0 1.1rem;
+    display:none;
+  }
+  .form-msg.show{ display:block; }
+  .form-msg.error{ color:#7A2E1D; }
+  .form-msg.success{ color:#2E5C3B; }
+
   .toast{
     position: fixed;
     left:50%;
@@ -285,6 +302,8 @@
     pointer-events:none;
     transition: all 0.3s ease;
     z-index: 10;
+    max-width: 90vw;
+    text-align:center;
   }
   .toast.show{
     opacity:1;
@@ -322,13 +341,11 @@
       <div class="brandmark">
         <svg class="logo-icon" width="46" height="46" viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <circle cx="23" cy="23" r="22" fill="none" stroke="var(--brass)" stroke-width="0.6" opacity="0.5"/>
-          <!-- anéis decrescentes da torre em espiral, ecoando a gravura -->
           <path d="M 8 33 A 15 6 0 0 1 38 33" fill="none" stroke="var(--gold)" stroke-width="1.3"/>
           <path d="M 11 28 A 12 5 0 0 1 35 28" fill="none" stroke="var(--gold)" stroke-width="1.2"/>
           <path d="M 14 23 A 9 4 0 0 1 32 23" fill="none" stroke="var(--brass)" stroke-width="1.1"/>
           <path d="M 16.5 18.5 A 6.5 3 0 0 1 29.5 18.5" fill="none" stroke="var(--brass)" stroke-width="1"/>
           <path d="M 19 14 A 4 2 0 0 1 27 14" fill="none" stroke="var(--parchment)" stroke-width="0.9"/>
-          <!-- rampa que amarra os anéis, como a espiral externa da torre -->
           <path d="M 8 33 C 6 26, 12 24, 14 23 C 16 21.5, 15 19.5, 16.5 18.5 C 18 17.5, 18.3 15, 19 14"
                 fill="none" stroke="var(--parchment)" stroke-width="0.8" opacity="0.85"/>
           <line x1="23" y1="10.5" x2="23" y2="8" stroke="var(--gold)" stroke-width="1"/>
@@ -392,7 +409,8 @@
           <div class="row-between">
             <label class="checkline"><input type="checkbox" required /> Aceito os termos da biblioteca</label>
           </div>
-          <button type="submit" class="submit">Criar minha estante</button>
+          <p class="form-msg" id="cad-msg"></p>
+          <button type="submit" class="submit" id="cad-btn">Criar minha estante</button>
         </form>
 
         <div class="divider">ou</div>
@@ -406,6 +424,10 @@
   <div class="toast" id="toast"></div>
 
 <script>
+  // ---------- Config da API ----------
+  // Ajuste aqui se a rota de cadastro mudar de endereço/porta.
+  const CADASTRO_ENDPOINT = '/cadastro';
+
   // ---------- Tabs ----------
   const tabLogin = document.getElementById('tab-login');
   const tabCadastro = document.getElementById('tab-cadastro');
@@ -439,13 +461,86 @@
     setTimeout(()=>toast.classList.remove('show'), 2600);
   }
 
+  // ---------- Login (mantido como front-end apenas) ----------
   document.getElementById('painel-login').addEventListener('submit', (e)=>{
     e.preventDefault();
     mostrarToast('Tela de front-end — conecte o back-end para autenticar.');
   });
-  document.getElementById('painel-cadastro').addEventListener('submit', (e)=>{
+
+  // ---------- Cadastro: requisição real para a API ----------
+  const formCadastro = document.getElementById('painel-cadastro');
+  const cadMsg = document.getElementById('cad-msg');
+  const cadBtn = document.getElementById('cad-btn');
+
+  function mostrarMensagemCadastro(texto, tipo){
+    cadMsg.textContent = texto;
+    cadMsg.className = `form-msg show ${tipo}`; // tipo: 'success' | 'error'
+  }
+
+  function limparMensagemCadastro(){
+    cadMsg.textContent = '';
+    cadMsg.className = 'form-msg';
+  }
+
+  function setCarregando(carregando){
+    cadBtn.disabled = carregando;
+    cadBtn.textContent = carregando ? 'Enviando...' : 'Criar minha estante';
+    formCadastro.querySelectorAll('input').forEach(i => i.disabled = carregando);
+  }
+
+  formCadastro.addEventListener('submit', async (e) => {
     e.preventDefault();
-    mostrarToast('Cadastro pronto no front — falta plugar a API.');
+    limparMensagemCadastro();
+
+    const nome = document.getElementById('cad-nome').value.trim();
+    const email = document.getElementById('cad-email').value.trim();
+    const password = document.getElementById('cad-senha').value;
+
+    if (!nome || !email || !password) {
+      mostrarMensagemCadastro('Preencha nome, e-mail e senha.', 'error');
+      return;
+    }
+
+    setCarregando(true);
+
+    try {
+      const resposta = await fetch(CADASTRO_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ nome, email, password })
+      });
+
+      // Tenta extrair um corpo JSON, mas não falha se vier vazio.
+      let dados = null;
+      try { dados = await resposta.json(); } catch (_) { /* sem corpo JSON */ }
+
+      if (!resposta.ok) {
+        const mensagemErro = (dados && (dados.message || dados.error))
+          || `Não foi possível criar a conta (erro ${resposta.status}).`;
+        mostrarMensagemCadastro(mensagemErro, 'error');
+        mostrarToast('Falha no cadastro.');
+        return;
+      }
+
+      mostrarMensagemCadastro('Conta criada com sucesso! Você já pode entrar.', 'success');
+      mostrarToast('Cadastro realizado com sucesso.');
+      formCadastro.reset();
+
+      // Leva o usuário de volta para a aba de login após o sucesso.
+      setTimeout(() => irPara('login'), 1200);
+
+    } catch (erro) {
+      console.error('Erro ao cadastrar:', erro);
+      mostrarMensagemCadastro(
+        'Não foi possível conectar ao servidor. Verifique se o back-end está rodando.',
+        'error'
+      );
+      mostrarToast('Erro de conexão com o servidor.');
+    } finally {
+      setCarregando(false);
+    }
   });
 
   // ---------- Infinite library spiral (signature illustration) ----------
@@ -482,7 +577,6 @@
     }
   }
 
-  // faint concentric guide circles, like gallery rings
   for(let r = 0; r < rings; r += 3){
     const radius = 18 + r * 21;
     const circle = document.createElementNS(NS, 'circle');
@@ -495,7 +589,6 @@
     svg.insertBefore(circle, svg.firstChild);
   }
 
-  // slow ambient rotation of the whole spiral
   const spinGroup = document.createElementNS(NS, 'g');
   while(svg.firstChild){ spinGroup.appendChild(svg.firstChild); }
   svg.appendChild(spinGroup);
