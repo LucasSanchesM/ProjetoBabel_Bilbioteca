@@ -1,6 +1,8 @@
 package spring.security.babel.service;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -16,7 +18,10 @@ import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.LogarUserDto;
 import spring.security.babel.controler.dtos.LoginResponse;
 import spring.security.babel.entity.Book;
+import spring.security.babel.entity.Role;
+import spring.security.babel.entity.Role.*;
 import spring.security.babel.entity.User;
+import spring.security.babel.repository.RoleRepository;
 import spring.security.babel.repository.UserRepository;
 
 @Service
@@ -26,18 +31,15 @@ public class UserService {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtEncoder encoder;
-    
+    private final RoleRepository roleRepository;
 
-
-
-    public UserService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder, JwtEncoder encoder) {
+    public UserService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder, JwtEncoder encoder,
+            RoleRepository roleRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.encoder = encoder;
+        this.roleRepository = roleRepository;
     }
-
-
-
 
     public void criarUsuario(CreateUserDto createUserDto){
         var emailExist = userRepository.existsByEmail(createUserDto.email());
@@ -49,7 +51,8 @@ public class UserService {
         user.setEmail(createUserDto.email());
         user.setPassword(passwordEncoder.encode(createUserDto.password()));
         user.setCreationTimeStamp(Instant.now());
-
+        var role = roleRepository.findByNome(Values.BASIC.name());
+        user.setRoles(Set.of(role));
         userRepository.save(user);
     }
 
@@ -63,15 +66,16 @@ public class UserService {
         var expiresIn = 300L;
 
         var scopes = userExists.get()
-                    .getLivrosEmprestados()
+                    .getRoles()
                     .stream()
-                    .map(Book::getTitulo)
+                    .map(Role::getNome)
                     .collect(Collectors.joining(" "));
 
         var claims = JwtClaimsSet.builder()
                         .issuer("backend_babel")
                         .subject(userExists.get().getUserId().toString())
                         .issuedAt(now)
+                        .claim("scope", scopes)
                         .expiresAt(now.plusSeconds(expiresIn))
                         .build();
 
@@ -82,4 +86,7 @@ public class UserService {
         return response;
     }
 
+    public List<User> listarUsuarios(){
+        return userRepository.findAll();
+    }
 }

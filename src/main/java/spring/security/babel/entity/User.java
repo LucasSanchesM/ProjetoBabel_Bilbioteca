@@ -2,7 +2,10 @@ package spring.security.babel.entity;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -39,23 +42,33 @@ public class User {
     )
     private List<Book> livrosEmprestados;
 
+    @ManyToMany
+    @JoinTable(
+        name="tb_user_role",
+        joinColumns= @JoinColumn(name="user_id"),
+        inverseJoinColumns= @JoinColumn(name="role_id")
+    )
+    @JsonIgnoreProperties("user")
+    private Set<Role> roles;
+
     @Column(name="creation_timestamp")
     private Instant creationTimeStamp;
 
     public User() {
     }
-    public User(UUID userId, String nome, String email, String password, List<Book> livrosEmprestados,
+    
+    public User(UUID userId, String nome, String email, String password, List<Book> livrosEmprestados, Set<Role> roles,
             Instant creationTimeStamp) {
         this.userId = userId;
         this.nome = nome;
         this.email = email;
         this.password = password;
         this.livrosEmprestados = livrosEmprestados;
+        this.roles = roles;
         this.creationTimeStamp = creationTimeStamp;
     }
-
-
     
+
     public UUID getUserId() {
         return userId;
     }
@@ -100,6 +113,14 @@ public class User {
     }
     public void setNome(String nome) {
         this.nome = nome;
+    }
+
+    public Set<Role> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(Set<Role> roles) {
+        this.roles = roles;
     }
 
     
