@@ -3,6 +3,7 @@ package spring.security.babel.service;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -17,9 +18,8 @@ import org.springframework.web.server.ResponseStatusException;
 import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.LogarUserDto;
 import spring.security.babel.controler.dtos.LoginResponse;
-import spring.security.babel.entity.Book;
 import spring.security.babel.entity.Role;
-import spring.security.babel.entity.Role.*;
+import spring.security.babel.entity.Role.Values;
 import spring.security.babel.entity.User;
 import spring.security.babel.repository.RoleRepository;
 import spring.security.babel.repository.UserRepository;
@@ -56,6 +56,13 @@ public class UserService {
         userRepository.save(user);
     }
 
+    public User getUserById(String userId){
+        var user = userRepository.findById(UUID.fromString(userId))
+                            .orElseThrow(()-> (new ResponseStatusException(HttpStatus.NOT_FOUND)));
+        return user;
+    }
+
+
     public LoginResponse logar(LogarUserDto logarUserDto){
         var userExists = userRepository.findByEmail(logarUserDto.email());
         if(userExists.isEmpty() || !passwordEncoder.matches(logarUserDto.password(), userExists.get().getPassword())){
@@ -88,5 +95,16 @@ public class UserService {
 
     public List<User> listarUsuarios(){
         return userRepository.findAll();
+    }
+
+    public void deletarUsuario(String userId){
+        var userExist = userRepository.existsById(UUID.fromString(userId));
+
+        if(userExist){
+            userRepository.deleteById(UUID.fromString(userId));
+        }
+        else{
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 }
