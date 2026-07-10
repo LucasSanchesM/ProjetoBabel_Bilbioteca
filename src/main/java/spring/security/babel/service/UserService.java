@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -16,13 +17,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import spring.security.babel.controler.dtos.CreateUserDto;
+import spring.security.babel.controler.dtos.EmprestimoRequestDto;
+import spring.security.babel.controler.dtos.EmprestimoReturnDto;
 import spring.security.babel.controler.dtos.LogarUserDto;
 import spring.security.babel.controler.dtos.LoginResponse;
+import spring.security.babel.entity.Book;
 import spring.security.babel.entity.Role;
 import spring.security.babel.entity.Role.Values;
 import spring.security.babel.entity.User;
+import spring.security.babel.repository.BookRepository;
 import spring.security.babel.repository.RoleRepository;
 import spring.security.babel.repository.UserRepository;
+
 
 @Service
 public class UserService {
@@ -32,13 +38,16 @@ public class UserService {
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtEncoder encoder;
     private final RoleRepository roleRepository;
+    private final BookRepository bookRepository;
+    
 
     public UserService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder, JwtEncoder encoder,
-            RoleRepository roleRepository) {
+            RoleRepository roleRepository, BookRepository bookRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.encoder = encoder;
         this.roleRepository = roleRepository;
+        this.bookRepository = bookRepository;
     }
 
     public void criarUsuario(CreateUserDto createUserDto){
@@ -106,5 +115,27 @@ public class UserService {
         else{
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+    }
+
+    public void associarPessoa_Livro_ById(String userId, EmprestimoRequestDto emprestimoRequestDto){
+        var user = userRepository.findById(UUID.fromString(userId))
+                    .orElseThrow(()-> (new ResponseStatusException(HttpStatus.NOT_FOUND, "usuario ou livro inexistente")));
+        var book = bookRepository.findById(UUID.fromString(emprestimoRequestDto.bookId()))
+                    .orElseThrow(()-> (new ResponseStatusException(HttpStatus.NOT_FOUND, "usuario ou livro inexistente")));
+        
+        if(book.getEstoque() <= book.getEmprestantes().size()){
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Livro em falta no estoque");
+        }
+        user.emprestarLivro(book);
+
+        userRepository.save(user);
+    }
+
+    public List<EmprestimoReturnDto> listarLivrosDoUsuario(String userId){
+        var user = userRepository.findById(UUID.fromString(userId))
+                    .orElseThrow(()-> (new ResponseStatusException(HttpStatus.NOT_FOUND)));
+
+        var listaLivros = user.getLivrosEmprestados().stream().map(book -> (new EmprestimoReturnDto(book.getBookId().toString(), book.getTitulo(), book.getAutor(), book.getAnoPubli()))).collect(Collectors.toList());
+        return listaLivros;
     }
 }

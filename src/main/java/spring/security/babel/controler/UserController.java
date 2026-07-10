@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,10 +14,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import spring.security.babel.controler.dtos.CreateUserDto;
+import spring.security.babel.controler.dtos.EmprestimoRequestDto;
+import spring.security.babel.controler.dtos.EmprestimoReturnDto;
 import spring.security.babel.controler.dtos.LogarUserDto;
 import spring.security.babel.controler.dtos.LoginResponse;
 import spring.security.babel.entity.User;
 import spring.security.babel.service.UserService;
+
 
 
 
@@ -67,4 +72,21 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/emprestimo")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC')")
+    public ResponseEntity<Void> emprestarLivro(@AuthenticationPrincipal Jwt jwt, @RequestBody EmprestimoRequestDto emprestimoRequestDto) {
+        String userId = jwt.getSubject();
+        userService.associarPessoa_Livro_ById(userId, emprestimoRequestDto);
+        
+        return ResponseEntity.ok().build();
+    }
+    
+    @GetMapping("/emprestimo")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC')")
+    public ResponseEntity<List<EmprestimoReturnDto>> verEmprestimoPeloUsuario(@AuthenticationPrincipal Jwt jwt) {
+        var lista = userService.listarLivrosDoUsuario(jwt.getSubject());
+        return ResponseEntity.ok(lista);
+    }
+    
+    
 }

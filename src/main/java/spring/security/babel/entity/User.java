@@ -123,5 +123,8 @@ public class User {
         this.roles = roles;
     }
 
+    public void emprestarLivro(Book book){
+        this.livrosEmprestados.add(book);
+    }
     
 }
