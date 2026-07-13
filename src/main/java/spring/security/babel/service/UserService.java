@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -21,38 +20,38 @@ import spring.security.babel.controler.dtos.EmprestimoRequestDto;
 import spring.security.babel.controler.dtos.EmprestimoReturnDto;
 import spring.security.babel.controler.dtos.LogarUserDto;
 import spring.security.babel.controler.dtos.LoginResponse;
-import spring.security.babel.entity.Book;
+import spring.security.babel.entity.Emprestimo;
 import spring.security.babel.entity.Role;
 import spring.security.babel.entity.Role.Values;
 import spring.security.babel.entity.User;
 import spring.security.babel.repository.BookRepository;
+import spring.security.babel.repository.EmprestimoRepository;
 import spring.security.babel.repository.RoleRepository;
 import spring.security.babel.repository.UserRepository;
 
-
 @Service
 public class UserService {
-
 
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtEncoder encoder;
     private final RoleRepository roleRepository;
     private final BookRepository bookRepository;
-    
+    private final EmprestimoRepository emprestimoRepository;
 
     public UserService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder, JwtEncoder encoder,
-            RoleRepository roleRepository, BookRepository bookRepository) {
+            RoleRepository roleRepository, BookRepository bookRepository, EmprestimoRepository emprestimoRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.encoder = encoder;
         this.roleRepository = roleRepository;
         this.bookRepository = bookRepository;
+        this.emprestimoRepository = emprestimoRepository;
     }
 
-    public void criarUsuario(CreateUserDto createUserDto){
+    public void criarUsuario(CreateUserDto createUserDto) {
         var emailExist = userRepository.existsByEmail(createUserDto.email());
-        if(emailExist){
+        if (emailExist) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         var user = new User();
@@ -65,35 +64,34 @@ public class UserService {
         userRepository.save(user);
     }
 
-    public User getUserById(String userId){
+    public User getUserById(String userId) {
         var user = userRepository.findById(UUID.fromString(userId))
-                            .orElseThrow(()-> (new ResponseStatusException(HttpStatus.NOT_FOUND)));
+                .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND)));
         return user;
     }
 
-
-    public LoginResponse logar(LogarUserDto logarUserDto){
+    public LoginResponse logar(LogarUserDto logarUserDto) {
         var userExists = userRepository.findByEmail(logarUserDto.email());
-        if(userExists.isEmpty() || !passwordEncoder.matches(logarUserDto.password(), userExists.get().getPassword())){
+        if (userExists.isEmpty() || !passwordEncoder.matches(logarUserDto.password(), userExists.get().getPassword())) {
             throw new BadCredentialsException("emaill ou senha invalidos");
         }
-        
+
         var now = Instant.now();
         var expiresIn = 300L;
 
         var scopes = userExists.get()
-                    .getRoles()
-                    .stream()
-                    .map(Role::getNome)
-                    .collect(Collectors.joining(" "));
+                .getRoles()
+                .stream()
+                .map(Role::getNome)
+                .collect(Collectors.joining(" "));
 
         var claims = JwtClaimsSet.builder()
-                        .issuer("backend_babel")
-                        .subject(userExists.get().getUserId().toString())
-                        .issuedAt(now)
-                        .claim("scope", scopes)
-                        .expiresAt(now.plusSeconds(expiresIn))
-                        .build();
+                .issuer("backend_babel")
+                .subject(userExists.get().getUserId().toString())
+                .issuedAt(now)
+                .claim("scope", scopes)
+                .expiresAt(now.plusSeconds(expiresIn))
+                .build();
 
         var jwtValue = encoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
 
@@ -102,40 +100,46 @@ public class UserService {
         return response;
     }
 
-    public List<User> listarUsuarios(){
+    public List<User> listarUsuarios() {
         return userRepository.findAll();
     }
 
-    public void deletarUsuario(String userId){
+    public void deletarUsuario(String userId) {
         var userExist = userRepository.existsById(UUID.fromString(userId));
 
-        if(userExist){
+        if (userExist) {
             userRepository.deleteById(UUID.fromString(userId));
-        }
-        else{
+        } else {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
     }
 
-    public void associarPessoa_Livro_ById(String userId, EmprestimoRequestDto emprestimoRequestDto){
+    public void associarPessoa_Livro_ById(String userId, EmprestimoRequestDto emprestimoRequestDto) {
         var user = userRepository.findById(UUID.fromString(userId))
-                    .orElseThrow(()-> (new ResponseStatusException(HttpStatus.NOT_FOUND, "usuario ou livro inexistente")));
+                .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND, "usuario ou livro inexistente")));
         var book = bookRepository.findById(UUID.fromString(emprestimoRequestDto.bookId()))
-                    .orElseThrow(()-> (new ResponseStatusException(HttpStatus.NOT_FOUND, "usuario ou livro inexistente")));
-        
-        if(book.getEstoque() <= book.getEmprestantes().size()){
+                .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND, "usuario ou livro inexistente")));
+
+        if (book.getEstoque() <= book.getEmprestimos().size()) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Livro em falta no estoque");
         }
-        user.emprestarLivro(book);
+        var emprestimo = new Emprestimo();
+        emprestimo.setBook(book);
+        emprestimo.setDataEmprestimo(Instant.now());
+        emprestimo.setUser(user);
 
-        userRepository.save(user);
+        emprestimoRepository.save(emprestimo);
     }
 
-    public List<EmprestimoReturnDto> listarLivrosDoUsuario(String userId){
+    public List<EmprestimoReturnDto> listarLivrosDoUsuario(String userId) {
         var user = userRepository.findById(UUID.fromString(userId))
-                    .orElseThrow(()-> (new ResponseStatusException(HttpStatus.NOT_FOUND)));
+                .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND)));
 
-        var listaLivros = user.getLivrosEmprestados().stream().map(book -> (new EmprestimoReturnDto(book.getBookId().toString(), book.getTitulo(), book.getAutor(), book.getAnoPubli()))).collect(Collectors.toList());
+        var listaLivros = user.getEmprestimos().stream().map(emprestimo -> (new EmprestimoReturnDto(emprestimo.getBook().getBookId().toString(),
+                                                                                                    emprestimo.getBook().getTitulo(),
+                                                                                                    emprestimo.getBook().getAutor(),
+                                                                                                    emprestimo.getBook().getAnoPubli(),
+                                                                                                    emprestimo.getDataEmprestimo()))).collect(Collectors.toList());
         return listaLivros;
     }
 }

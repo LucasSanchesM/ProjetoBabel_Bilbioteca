@@ -18,56 +18,51 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name= "tb_users")
+@Table(name = "tb_users")
 public class User {
+
     @Id
-    @GeneratedValue(strategy=GenerationType.UUID)
-    @Column(name="user_id")
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "user_id")
     private UUID userId;
 
-    @Column(name="nome")
+    @Column(name = "nome")
     private String nome;
 
-    @Column(name="email")
+    @Column(name = "email")
     private String email;
 
-    @Column(name="password")
+    @Column(name = "password")
     private String password;
 
-    @ManyToMany
-    @JoinTable(
-        name="tb_user_book",
-        joinColumns = @JoinColumn(name="user_id"),
-        inverseJoinColumns= @JoinColumn(name="book_id")
-    )
-    private List<Book> livrosEmprestados;
+    @ManyToMany(mappedBy = "user")
+    private List<Emprestimo> emprestimos;
 
     @ManyToMany
     @JoinTable(
-        name="tb_user_role",
-        joinColumns= @JoinColumn(name="user_id"),
-        inverseJoinColumns= @JoinColumn(name="role_id")
+            name = "tb_user_role",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id")
     )
     @JsonIgnoreProperties("user")
     private Set<Role> roles;
 
-    @Column(name="creation_timestamp")
+    @Column(name = "creation_timestamp")
     private Instant creationTimeStamp;
 
     public User() {
     }
-    
-    public User(UUID userId, String nome, String email, String password, List<Book> livrosEmprestados, Set<Role> roles,
+
+    public User(UUID userId, String nome, String email, String password, List<Emprestimo> emprestimos, Set<Role> roles,
             Instant creationTimeStamp) {
         this.userId = userId;
         this.nome = nome;
         this.email = email;
         this.password = password;
-        this.livrosEmprestados = livrosEmprestados;
+        this.emprestimos = emprestimos;
         this.roles = roles;
         this.creationTimeStamp = creationTimeStamp;
     }
-    
 
     public UUID getUserId() {
         return userId;
@@ -93,14 +88,6 @@ public class User {
         this.password = password;
     }
 
-    public List<Book> getLivrosEmprestados() {
-        return livrosEmprestados;
-    }
-
-    public void setLivrosEmprestados(List<Book> livrosEmprestados) {
-        this.livrosEmprestados = livrosEmprestados;
-    }
-
     public Instant getCreationTimeStamp() {
         return creationTimeStamp;
     }
@@ -108,9 +95,11 @@ public class User {
     public void setCreationTimeStamp(Instant creationTimeStamp) {
         this.creationTimeStamp = creationTimeStamp;
     }
+
     public String getNome() {
         return nome;
     }
+
     public void setNome(String nome) {
         this.nome = nome;
     }
@@ -122,9 +111,13 @@ public class User {
     public void setRoles(Set<Role> roles) {
         this.roles = roles;
     }
-
-    public void emprestarLivro(Book book){
-        this.livrosEmprestados.add(book);
-    }
     
+    public List<Emprestimo> getEmprestimos() {
+        return emprestimos;
+    }
+
+    public void setEmprestimos(List<Emprestimo> emprestimos) {
+        this.emprestimos = emprestimos;
+    }
+
 }

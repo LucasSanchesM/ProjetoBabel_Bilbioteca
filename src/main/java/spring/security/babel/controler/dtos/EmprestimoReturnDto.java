@@ -1,5 +1,7 @@
 package spring.security.babel.controler.dtos;
 
-public record EmprestimoReturnDto(String bookId, String titulo, String autor, Integer anoPubli) {
+import java.time.Instant;
+
+public record EmprestimoReturnDto(String bookId, String titulo, String autor, Integer anoPubli, Instant dataEmprestimo) {
 
 }
