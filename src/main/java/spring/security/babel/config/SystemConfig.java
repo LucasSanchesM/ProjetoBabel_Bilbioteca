@@ -41,6 +41,7 @@ public class SystemConfig {
             .requestMatchers(HttpMethod.POST, "/user/logar").permitAll()
             .requestMatchers(HttpMethod.POST, "/user/cadastro").permitAll()
             .requestMatchers("/", "/index.html").permitAll()
+            .requestMatchers("/error").permitAll()
             .anyRequest().authenticated())
             .csrf(csrf-> csrf.disable())
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))

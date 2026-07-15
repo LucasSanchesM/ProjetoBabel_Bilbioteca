@@ -5,6 +5,9 @@ jwt:
     key: "classpath:app.key"
 
 spring:
+  web:
+    error:
+      include-message: always
   application:
     name: babel
   datasource:
@@ -23,3 +26,4 @@ spring:
 logging:
   level:
     '[org.springframework.security]': TRACE
+      

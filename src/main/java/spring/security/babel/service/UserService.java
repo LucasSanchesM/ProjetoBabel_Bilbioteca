@@ -52,7 +52,7 @@ public class UserService {
     public void criarUsuario(CreateUserDto createUserDto) {
         var emailExist = userRepository.existsByEmail(createUserDto.email());
         if (emailExist) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Este email ja existe.");
         }
         var user = new User();
         user.setNome(createUserDto.nome());
