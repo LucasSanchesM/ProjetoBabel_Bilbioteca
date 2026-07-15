@@ -38,15 +38,9 @@ public class SystemConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
             http.authorizeHttpRequests(authorize -> authorize
-            .requestMatchers(HttpMethod.POST, "/logar").permitAll()
-            .requestMatchers(
-                    "/",
-                    "/index.html",
-                    "/*.css",
-                    "/*.js",
-                    "/cadastro",
-                    "/login"
-                ).permitAll()
+            .requestMatchers(HttpMethod.POST, "/user/logar").permitAll()
+            .requestMatchers(HttpMethod.POST, "/user/cadastro").permitAll()
+            .requestMatchers("/", "/index.html").permitAll()
             .anyRequest().authenticated())
             .csrf(csrf-> csrf.disable())
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))

@@ -1,12 +1,5 @@
 package spring.security.babel.controler;
 
-import org.springframework.web.bind.annotation.RestController;
-
-import spring.security.babel.controler.dtos.CreateBookDto;
-import spring.security.babel.entity.Book;
-import spring.security.babel.service.BookService;
-import spring.security.babel.service.UserService;
-
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -15,6 +8,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import spring.security.babel.controler.dtos.CreateBookDto;
+import spring.security.babel.entity.Book;
+import spring.security.babel.service.BookService;
 
 
 @RestController
@@ -29,7 +27,7 @@ public class BookController {
 
 
     @PostMapping()
-    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
     public ResponseEntity<Void> criarLivro(@RequestBody CreateBookDto createBookDto) {
         bookService.criarLivro(createBookDto);
         

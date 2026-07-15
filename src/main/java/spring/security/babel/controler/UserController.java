@@ -11,13 +11,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.servlet.http.HttpServletResponse;
 import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.EmprestimoRequestDto;
 import spring.security.babel.controler.dtos.EmprestimoReturnDto;
 import spring.security.babel.controler.dtos.LogarUserDto;
-import spring.security.babel.controler.dtos.LoginResponse;
+import spring.security.babel.controler.dtos.LoginResponseDto;
 import spring.security.babel.entity.User;
 import spring.security.babel.service.UserService;
 
@@ -27,6 +29,7 @@ import spring.security.babel.service.UserService;
 
 
 @RestController
+@RequestMapping("/user")
 public class UserController {
     
     private final UserService userService;
@@ -45,10 +48,10 @@ public class UserController {
     }
     
     @PostMapping("/logar")
-    public ResponseEntity<LoginResponse> login(@RequestBody LogarUserDto logarUserDto) {
-        var response = userService.logar(logarUserDto);
-
-        return ResponseEntity.ok(response);
+    public ResponseEntity<LoginResponseDto> login(@RequestBody LogarUserDto logarUserDto, HttpServletResponse response) {
+        var token = userService.logar(logarUserDto);
+        
+        return ResponseEntity.ok(token);
     }
     
     @GetMapping("/listar")

@@ -19,7 +19,7 @@ import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.EmprestimoRequestDto;
 import spring.security.babel.controler.dtos.EmprestimoReturnDto;
 import spring.security.babel.controler.dtos.LogarUserDto;
-import spring.security.babel.controler.dtos.LoginResponse;
+import spring.security.babel.controler.dtos.LoginResponseDto;
 import spring.security.babel.entity.Emprestimo;
 import spring.security.babel.entity.Role;
 import spring.security.babel.entity.Role.Values;
@@ -70,14 +70,14 @@ public class UserService {
         return user;
     }
 
-    public LoginResponse logar(LogarUserDto logarUserDto) {
+    public LoginResponseDto logar(LogarUserDto logarUserDto) {
         var userExists = userRepository.findByEmail(logarUserDto.email());
         if (userExists.isEmpty() || !passwordEncoder.matches(logarUserDto.password(), userExists.get().getPassword())) {
             throw new BadCredentialsException("emaill ou senha invalidos");
         }
 
         var now = Instant.now();
-        var expiresIn = 300L;
+        var expiresIn = 3600L;
 
         var scopes = userExists.get()
                 .getRoles()
@@ -95,7 +95,7 @@ public class UserService {
 
         var jwtValue = encoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
 
-        var response = new LoginResponse(jwtValue, expiresIn);
+        var response = new LoginResponseDto(jwtValue, expiresIn);
 
         return response;
     }
