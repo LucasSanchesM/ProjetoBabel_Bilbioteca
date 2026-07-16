@@ -54,6 +54,12 @@ public class UserService {
         if (emailExist) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Este email ja existe.");
         }
+        if (   createUserDto.nome() == null || createUserDto.nome().isBlank()
+            || createUserDto.email() == null || createUserDto.email().isBlank()
+            || createUserDto.password() == null || createUserDto.password().isBlank()){
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Todos os campos precisam estar preenchidos");
+        }
+        
         var user = new User();
         user.setNome(createUserDto.nome());
         user.setEmail(createUserDto.email());

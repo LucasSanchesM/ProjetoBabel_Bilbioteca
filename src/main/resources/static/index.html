@@ -1,90 +1,134 @@
-        <!DOCTYPE html>
+            <!DOCTYPE html>
 
-        <html lang="pt-br">
-            <head>
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <meta charset="UTF-8">
-                <title>Sistema Babel</title>
-                <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
-            </head>
+            <html lang="pt-br">
+                <head>
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    <meta charset="UTF-8">
+                    <title>Sistema Babel</title>
+                    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+                </head>
 
-            <body>
-                <div class="container mt-5">
-                    <div  class="row justify-content-center">
-                        <div class="col-12 col-md-6">
-                            <div class="card">
-                                <div class="card-body">
-                                    <h1>Cadastro</h1>
-                                    <form id="dadosCadastro">
-                                        <div class="mb-3">
-                                            <label for="nome" class="form-label">Nome</label>
-                                            <input type="text" class="form-control" id="nome" name="nome">
+                <body>
+                    <div class="container mt-5">
+                        <div  class="row justify-content-center">
+                            <div class="col-12 col-md-6">
+                                <div class="card ">
+                                    <div class="card-body">
+                                        <div class="text-center my-2">
+                                            <ul class="nav mx-auto bg-light p-2 rounded-pill nav-pills d-inline-flex">
+                                                <li class="nav-item">
+                                                    <button id="btnCadastro" type="button" class="nav-link rounded-pill me-2 active">Cadastro</button>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <button id="btnLogin" type="button" class="nav-link rounded-pill">Login</button>
+                                                </li>
+                                            </ul>
                                         </div>
+                                        <form id="dadosCadastro">
+                                            <div class="mb-3">
+                                                <label for="nome" class="form-label">Nome</label>
+                                                <input type="text" class="form-control" id="nome" name="nome" required>
+                                            </div>
 
-                                        <div class="mb-3">
-                                            <label for="email" class="form-label">Email</label>
-                                            <input type="email" class="form-control" id="email" name="email">
-                                            <div class="invalid-feedback">Esse email ja está cadastrado</div>
-                                        </div>
+                                            <div class="mb-3">
+                                                <label for="email" class="form-label">Email</label>
+                                                <input type="email" class="form-control" id="email" name="email" required>
+                                                <div class="invalid-feedback">Esse email ja está cadastrado</div>
+                                            </div>
 
-                                        <div class="mb-3">
-                                            <label for="senha" class="form-label">Senha</label>
-                                            <input type="password" class="form-control" id="senha" name="senha">
-                                        </div>
+                                            <div class="mb-3">
+                                                <label for="senha" class="form-label">Senha</label>
+                                                <input type="password" class="form-control" id="senha" name="senha" required>
+                                            </div>
 
-                                        <button type="submit" class="btn btn-outline-primary w-100 mb-3">Cadastrar</button>
-                                        
-                                        <div id="mensagemDeSucesso" class="alert alert-success mb-3 d-none" role="alert">
-                                            Cadastro realizado com sucesso
-                                        </div>
-                                    </form>
+                                            <button type="submit" class="btn btn-outline-primary w-100 mb-3">Cadastrar</button>
+                                            
+                                            <div id="mensagemDeSucesso" class="alert alert-success mb-3 d-none" role="alert">
+                                                Cadastro realizado com sucesso
+                                            </div>
+                                        </form>
+
+                                        <form class="d-none" id="dadosLogin">
+
+                                            <div class="mb-3">
+                                                <label for="emailLogin" class="form-label">Email</label>
+                                                <input type="email" class="form-control" id="emailLogin" name="email" required>
+                                                <div class="invalid-feedback">Esse email ja está cadastrado</div>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label for="senhaLogin" class="form-label">Senha</label>
+                                                <input type="password" class="form-control" id="senhaLogin" name="senha" required>
+                                            </div>
+
+                                            <button type="submit" class="btn btn-outline-primary w-100 mb-3">Logar</button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                    
-                    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-                    <script>
-                        const form = document.getElementById("dadosCadastro");
-                        form.addEventListener("submit", async function(evento){
-                            evento.preventDefault();
-                            const nome = document.getElementById("nome").value;
-                            const email = document.getElementById("email").value;
-                            const senha = document.getElementById("senha").value;
-                            const dados = {
-                                nome: nome,
-                                email: email,
-                                senha: senha
-                            };
-                            const response = await fetch("user/cadastro", {
-                                method: "POST",
-                                headers : {
-                                    "Content-Type": "application/json"
-                                },
-                                body: JSON.stringify(dados)
+                        
+                        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+                        <script>
+                            const form = document.getElementById("dadosCadastro");
+                            form.addEventListener("submit", async function(evento){
+                                evento.preventDefault();
+                                const nome = document.getElementById("nome").value.trim();
+                                const email = document.getElementById("email").value.trim();
+                                const senha = document.getElementById("senha").value.trim();
+
+                                if(!nome || !email || !senha){
+                                    form.reportValidity();
+                                    return;
+                                }
+
+                                const dados = {
+                                    nome: nome,
+                                    email: email,
+                                    password: senha
+                                };
+                                const response = await fetch("user/cadastro", {
+                                    method: "POST",
+                                    headers : {
+                                        "Content-Type": "application/json"
+                                    },
+                                    body: JSON.stringify(dados)
+                                });
+                            if(response.status == 403){
+                                const textoRespota = await response.json(); 
+                                document.getElementById("email").classList.add("is-invalid");
+                                document.querySelector('#email + .invalid-feedback').textContent = textoRespota.message;
+                            }else if(response.status == 200){
+                                document.getElementById("mensagemDeSucesso").classList.remove("d-none");
+                            }
                             });
-                        if(response.status == 403){
-                            const textoRespota = await response.json(); 
-                            document.getElementById("email").classList.add("is-invalid");
-                            document.querySelector('#email + .invalid-feedback').textContent = textoRespota.message;
-                        }else if(response.status == 200){
-                            document.getElementById("mensagemDeSucesso").classList.remove("d-none");
-                        }
-                        });
 
-                        document.getElementById("email").addEventListener("input", function(){
-                            document.getElementById("email").classList.remove("is-invalid");
-                        })
-
-                        const todosOsCampos = document.querySelectorAll("#dadosCadastro input");
-
-                        todosOsCampos.forEach(function(campo){
-                            campo.addEventListener("input", function(){
-                                document.getElementById("mensagemDeSucesso").classList.add("d-none");
+                            document.getElementById("email").addEventListener("input", function(){
+                                document.getElementById("email").classList.remove("is-invalid");
                             })
-                        });
-                    </script>
-            </body>
 
-        </html>
+                            const todosOsCampos = document.querySelectorAll("#dadosCadastro input");
+
+                            todosOsCampos.forEach(function(campo){
+                                campo.addEventListener("input", function(){
+                                    document.getElementById("mensagemDeSucesso").classList.add("d-none");
+                                })
+                            });
+                            document.getElementById("btnLogin").addEventListener("click", function(){
+                                document.getElementById("btnLogin").classList.add("active");
+                                document.getElementById("btnCadastro").classList.remove("active");
+                                document.getElementById("dadosCadastro").classList.add("d-none");
+                                document.getElementById("dadosLogin").classList.remove("d-none");
+                            });
+
+                            document.getElementById("btnCadastro").addEventListener("click", function(){
+                                document.getElementById("btnCadastro").classList.add("active");
+                                document.getElementById("btnLogin").classList.remove("active");
+                                document.getElementById("dadosLogin").classList.add("d-none");
+                                document.getElementById("dadosCadastro").classList.remove("d-none");
+                            });
+                        </script>
+                </body>
+
+            </html>
