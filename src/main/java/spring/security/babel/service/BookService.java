@@ -23,6 +23,7 @@ public class BookService {
         book.setAutor(createBookDto.autor());
         book.setAnoPubli(createBookDto.anoPubli());
         book.setEstoque(createBookDto.estoque());
+        book.setObtencao(createBookDto.obtencao());
         book.setCreationTimeStamp(Instant.now());
 
         bookRepository.save(book);

@@ -7,7 +7,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -79,7 +78,7 @@ public class UserService {
     public LoginResponseDto logar(LogarUserDto logarUserDto) {
         var userExists = userRepository.findByEmail(logarUserDto.email());
         if (userExists.isEmpty() || !passwordEncoder.matches(logarUserDto.password(), userExists.get().getPassword())) {
-            throw new BadCredentialsException("emaill ou senha invalidos");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED ,"emaill ou senha invalidos");
         }
 
         var now = Instant.now();

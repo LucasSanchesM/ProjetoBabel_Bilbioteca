@@ -31,16 +31,16 @@ public class AdminUserConfig implements CommandLineRunner{
     @Override
     public void run(String... args) throws Exception {
         var roleAdmin = roleRepository.findByNome(Role.Values.ADMIN.name());
-        var userAdmin = userRepository.findByEmail("Admin@");
+        var userAdmin = userRepository.findByEmail("Admin@teste.com");
         userAdmin.ifPresentOrElse(
             
             user -> {
                     System.out.println("Usuario admin ja cadastrado");
                 },
             () -> { var user = new User();
-                    user.setEmail("Admin@");
+                    user.setEmail("Admin@teste.com");
                     user.setNome("Admin");
-                    user.setPassword(passwordEncoder.encode("123"));
+                    user.setPassword(passwordEncoder.encode("1234"));
                     user.setRoles(Set.of(roleAdmin));
                     userRepository.save(user);
                 }

@@ -61,7 +61,8 @@
                                                 <input type="password" class="form-control" id="senhaLogin" name="senha" required>
                                             </div>
 
-                                            <button type="submit" class="btn btn-outline-primary w-100 mb-3">Logar</button>
+                                            <button id="btnLogar" type="submit" class="btn btn-outline-primary w-100">Logar</button>
+                                            <div class="invalid-feedback">Credenciais Incorretas</div>
                                         </form>
                                     </div>
                                 </div>
@@ -128,6 +129,60 @@
                                 document.getElementById("dadosLogin").classList.add("d-none");
                                 document.getElementById("dadosCadastro").classList.remove("d-none");
                             });
+                            const form2 = document.getElementById("dadosLogin");
+                            form2.addEventListener("submit", async function(evento) {
+                                evento.preventDefault();
+                                const email = document.getElementById("emailLogin").value.trim();
+                                const senha = document.getElementById("senhaLogin").value.trim();
+                                if(!email || !senha){
+                                    form2.reportValidity();
+                                    return;
+                                }
+
+                                const dados = {
+                                    email: email,
+                                    password: senha
+                                };
+
+                                const response = await fetch("user/logar", {
+
+                                    method : "POST",
+                                    headers: {
+                                        "Content-Type":"application/json"
+                                    },
+                                    body: JSON.stringify(dados)
+                                });
+                                if(response.status == 401){
+                                    const textoResposta = await response.json();
+                                    document.getElementById("btnLogar").classList.add("is-invalid");
+                                    document.querySelector('#btnLogar + .invalid-feedback').textContent = textoResposta.message;
+                                }
+                                else if(response.status == 200){
+                                    const dadosResposta = await response.json();
+                                    localStorage.setItem("token", dadosResposta.token);
+                                    const token = decodificarToken(dadosResposta.token);
+                                    if(token.scope == "ADMIN"){
+                                        window.location.href = "dashboard_admin.html";
+                                    }
+                                    else{
+                                        console.log("ainda precisa fazer pagina");
+                                    }
+                                }
+                                else{
+                                    const textoResposta = "Erro inesperado, tente novamente mais tarde";
+                                    document.getElementById("btnLogar").classList.add("is-invalid");
+                                    document.querySelector('#btnLogar + .invalid-feedback').textContent = textoResposta;
+                                }
+                            })
+
+                            function decodificarToken(token){
+                                const partes = token.split(".");
+                                const payloadCodificado = partes[1];
+                                const payloadDescodificado = atob(payloadCodificado);
+                                const payloadObjeto = JSON.parse(payloadDescodificado);
+                                console.log(payloadObjeto);
+                                return payloadObjeto;
+                            }
                         </script>
                 </body>
 

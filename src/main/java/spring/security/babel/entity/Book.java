@@ -1,6 +1,7 @@
 package spring.security.babel.entity;
 
 import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,22 +37,29 @@ public class Book {
     @ManyToMany(mappedBy = "book")
     private List<Emprestimo> emprestimos;
 
+    private Date obtencao;
+
     @Column(name = "creation_timestamp")
     private Instant creationTimeStamp;
 
     public Book() {
     }
 
+    
+
     public Book(UUID bookId, String titulo, String autor, Integer anoPubli, Integer estoque,
-            List<Emprestimo> emprestimos, Instant creationTimeStamp) {
+            List<Emprestimo> emprestimos, Date obtencao, Instant creationTimeStamp) {
         this.bookId = bookId;
         this.titulo = titulo;
         this.autor = autor;
         this.anoPubli = anoPubli;
         this.estoque = estoque;
         this.emprestimos = emprestimos;
+        this.obtencao = obtencao;
         this.creationTimeStamp = creationTimeStamp;
     }
+
+    
 
     public UUID getBookId() {
         return bookId;
@@ -107,6 +115,18 @@ public class Book {
 
     public void setEmprestimos(List<Emprestimo> emprestimos) {
         this.emprestimos = emprestimos;
+    }
+
+
+
+    public Date getObtencao() {
+        return obtencao;
+    }
+
+
+
+    public void setObtencao(Date obtencao) {
+        this.obtencao = obtencao;
     }
 
 }
