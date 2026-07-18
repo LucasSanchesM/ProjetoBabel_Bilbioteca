@@ -183,6 +183,12 @@
                                 console.log(payloadObjeto);
                                 return payloadObjeto;
                             }
+
+                            const parametroDeAba = new URLSearchParams(window.location.search);
+                            const aba = parametroDeAba.get("aba");
+                            if(aba == "login"){
+                                document.getElementById("btnLogin").click();
+                            }
                         </script>
                 </body>
 

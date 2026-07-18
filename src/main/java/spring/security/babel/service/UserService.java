@@ -82,7 +82,7 @@ public class UserService {
         }
 
         var now = Instant.now();
-        var expiresIn = 3600L;
+        var expiresIn = 10L;
 
         var scopes = userExists.get()
                 .getRoles()
