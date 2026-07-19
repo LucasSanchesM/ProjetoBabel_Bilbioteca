@@ -4,7 +4,9 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,10 +37,17 @@ public class BookController {
     }
     
     @GetMapping("/list")
-    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
     public ResponseEntity<List<Book>> listarLivros() {
         var lista = bookService.listarLivros();
         
         return ResponseEntity.ok(lista);
+    }
+
+    @DeleteMapping("/excluir/{bookId}")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
+    public ResponseEntity<Void> excluirLivro(@PathVariable("bookId") String bookId){
+        bookService.deleteBook(bookId);
+        return ResponseEntity.ok().build();
     }
 }
