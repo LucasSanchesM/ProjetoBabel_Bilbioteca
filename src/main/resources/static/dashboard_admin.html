@@ -40,23 +40,27 @@
                             <form id="dadosCadastroLivro">
                                 <div class="mb-3">
                                     <label for="titulo" class="col-form-label">Titulo</label>
-                                    <input type="text" class="form-control" id="titulo">
+                                    <input type="text" class="form-control" id="titulo" required>
 
                                     <label for="autor" class="col-form-label">Autor</label>
-                                    <input type="text" class="form-control" id="autor">
+                                    <input type="text" class="form-control" id="autor" required>
 
                                     <label for="ano" class="col-form-label">Ano</label>
-                                    <input type="number" min="1000" class="form-control" id="ano">
+                                    <input type="number" min="1000" class="form-control" id="ano" required>
 
                                     <label for="estoque" class="col-form-label">Estoque</label>
-                                    <input type="number" class="form-control" id="estoque">
+                                    <input type="number" class="form-control" id="estoque" required>
 
                                     <label for="obtencao" class="col-form-label">Obtenção</label>
-                                    <input type="date" class="form-control" id="obtencao">
+                                    <input type="date" class="form-control" id="obtencao" required>
+
+                                    <div id="mensagemSucessoAdd" class="alert alert-success d-none" role="alert">Cadastro realizado com sucesso</div>
+                                    <div id="mensagemFalhaAdd" class="alert alert-danger d-none" role="alert">Não foi possivel realizar o cadastro</div>
+
                                 </div>
                             </form>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-primary">Adicionar</button>
+                                <button form="dadosCadastroLivro" type="submit" class="btn btn-primary">Adicionar</button>
                                 <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Fechar</button>
                             </div>
                         </div>
@@ -69,7 +73,7 @@
                         <th>Titulo</th>
                         <th>Autor</th>
                         <th>Ano</th>
-                        <th>Estoque</th>
+                        <th class="text-center">Estoque</th>
                         <th>Obtenção</th>
                         <th></th>
                     </tr>
@@ -92,14 +96,14 @@
         }
 
         const formAddBook = document.getElementById("dadosCadastroLivro");
-        formAddBook.addEventListener("button", async function(evento) {
+        formAddBook.addEventListener("submit", async function(evento) {
             evento.preventDefault();
 
-            const titulo = document.getElementById("titulo");
-            const autor = document.getElementById("autor");
-            const ano = document.getElementById("ano");
-            const estoque = document.getElementById("estoque");
-            const obtencao = document.getElementById("titulo");
+            const titulo = document.getElementById("titulo").value.trim();
+            const autor = document.getElementById("autor").value.trim();
+            const ano = document.getElementById("ano").value.trim();
+            const estoque = document.getElementById("estoque").value;
+            const obtencao = document.getElementById("obtencao").value;
 
             const dadosRequest = {
                 titulo: titulo,
@@ -108,6 +112,22 @@
                 estoque: estoque,
                 obtencao: obtencao
             };
+
+            const response = await fetch("/books", {
+                method: "POST",
+                headers:{
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify(dadosRequest)
+            });
+
+            if(response.status == 200){
+                document.getElementById("mensagemSucessoAdd").classList.remove("d-none");
+                pegarLista();
+            }else{
+                document.getElementById("mensagemFalhaAdd").classList.remove("d-none");
+            }
             
         });
 
@@ -129,15 +149,20 @@
             const livros = await lista.json();
             console.log(livros);
             
-
+            document.getElementById("corpoTabelaLivros").innerHTML ="";
             livros.forEach(function(livro){
+                const obtencao = new Date(livro.obtencao);
+                const obtencaoFormatada = new Intl.DateTimeFormat('pt-br',{
+                        dateStyle: "short"
+                    }
+                ).format(obtencao);
                 const linhaHtml = `
                     <tr>
                         <td>${livro.titulo}</td>
                         <td>${livro.autor}</td>
                         <td>${livro.anoPubli}</td>
-                        <td>${livro.estoque}</td>
-                        <td>${livro.obtencao}</td>
+                        <td  class="text-center">${livro.estoque}</td>
+                        <td>${obtencaoFormatada}</td>
                     </tr>
                 `;
 
