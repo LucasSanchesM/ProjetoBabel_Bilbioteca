@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import spring.security.babel.controler.dtos.CreateBookDto;
+import spring.security.babel.controler.dtos.GetBookResponseDto;
 import spring.security.babel.entity.Book;
+import spring.security.babel.entity.BookListItemDto;
 import spring.security.babel.repository.BookRepository;
 
 @Service
@@ -28,12 +30,23 @@ public class BookService {
         book.setEstoque(createBookDto.estoque());
         book.setObtencao(createBookDto.obtencao());
         book.setCreationTimeStamp(Instant.now());
+        book.setIsbn(createBookDto.isbn());
 
         bookRepository.save(book);
     }
 
-    public List<Book> listarLivros(){
-        return bookRepository.findAll();
+    public List<BookListItemDto> listarLivros(){
+        return bookRepository.findAll().stream()
+        .map(book -> new BookListItemDto(
+            book.getBookId().toString(),
+            book.getIsbn(),
+            book.getTitulo(),
+            book.getAutor(),
+            book.getAnoPubli(),
+            book.getEstoque(),
+            book.getObtencao()
+        ))
+        .toList();
     }
 
     public void deleteBook(String bookId){
@@ -41,5 +54,13 @@ public class BookService {
                     .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND)));
 
         bookRepository.deleteById(UUID.fromString(bookId));
+    }
+
+    public GetBookResponseDto verInfoLivro(String bookId){
+        var book = bookRepository.findById(UUID.fromString(bookId))
+                    .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND, "livro nao encontrado")));
+        List<String> emprestantes = book.getEmprestimos().stream().map(p -> p.getUser().getNome()).toList();
+        
+        return new GetBookResponseDto(book.getIsbn(), book.getTitulo(), book.getAutor(), book.getAnoPubli(), book.getEstoque(), book.getObtencao(), book.getCreationTimeStamp(), emprestantes);
     }
 }

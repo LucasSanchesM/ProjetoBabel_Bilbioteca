@@ -41,6 +41,9 @@
                             <div class="modal-body">
                                 <form id="dadosCadastroLivro">
                                     <div class="mb-3">
+                                        <label for="isbn" class="col-form-label">Isbn</label>
+                                        <input type="text" class="form-control" id="isbn" required>
+
                                         <label for="titulo" class="col-form-label">Titulo</label>
                                         <input type="text" class="form-control" id="titulo" required>
 
@@ -56,7 +59,7 @@
                                         <label for="obtencao" class="col-form-label">Obtenção</label>
                                         <input type="date" class="form-control" id="obtencao" required>
 
-                                        <div id="mensagemSucessoAdd" class="alert alert-success d-none" role="alert">Cadastro realizado com sucesso</div>
+                                        <div id="mensagemSucessoAdd" class="alert alert-success mt-2 d-none" role="alert">Cadastro realizado com sucesso</div>
                                         <div id="mensagemFalhaAdd" class="alert alert-danger d-none" role="alert">Não foi possivel realizar o cadastro</div>
 
                                     </div>
@@ -68,7 +71,24 @@
                             </div>
                         </div>
                     </div>
+                </div >
+
+                <!--Modal de ver detalhes-->
+                <div class="modal fade" id="modalDetalhesBook">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div class="modal-title fs-5">Detalhes</div>
+                            </div>
+                            <div id="corpoDetalhesBook" class="modal-body"></div>
+                            <div class="modal-footer">
+                                <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Fechar</button>
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
+
                 <table class="table table-striped">
                     <thead>
                         <tr>
@@ -122,6 +142,7 @@
             formAddBook.addEventListener("submit", async function(evento) {
                 evento.preventDefault();
 
+                const isbn = document.getElementById("isbn").value.trim();
                 const titulo = document.getElementById("titulo").value.trim();
                 const autor = document.getElementById("autor").value.trim();
                 const ano = document.getElementById("ano").value.trim();
@@ -129,6 +150,7 @@
                 const obtencao = document.getElementById("obtencao").value;
 
                 const dadosRequest = {
+                    isbn: isbn,
                     titulo: titulo,
                     autor: autor,
                     anoPubli: ano,
@@ -189,6 +211,8 @@
                             <td class="w-auto border-0">
                                 <button type="button" class="btn btn-sm btn-warning btn-editar" data-id="${livro.bookId}"> <i class="bi bi-pencil-fill"></i> </button>
                                 <button type="button" class="btn btn-sm btn-danger btn-excluir" data-id="${livro.bookId}"> <i class="bi bi-trash"></i></button>
+                                <button type="button" class="btn btn-sm btn-secondary btn-ver-mais" data-id="${livro.bookId}"> <i class="bi bi-eye"></i></button>
+
                             </td>
                         </tr>
                     `;
@@ -208,7 +232,7 @@
             document.getElementById("corpoTabelaLivros").addEventListener("click", async function(evento){
                 const botaoEditar = evento.target.closest(".btn-editar");
                 const botaoExcluir = evento.target.closest(".btn-excluir");
-
+                const botaoDetalhes = evento.target.closest(".btn-ver-mais");
                 if(botaoEditar){
                     const idLivro = botaoEditar.dataset.id;
 
@@ -220,6 +244,77 @@
                     instanciaModal.show();
                     idLivroExclusao = botaoExcluir.dataset.id;
                     
+                }
+                else if(botaoDetalhes){
+                    const livroInfo = await fetch(`/books/${botaoDetalhes.dataset.id}`, {
+                        method: "GET",
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        },
+                    });
+
+                    if(livroInfo.status != 200){
+                        console.log("ERRO");
+                        return;
+                    }
+                    
+                    const livro = await livroInfo.json();
+                    console.log(livro);
+                    const obtencao = new Date(livro.obtencao);
+                    const obtencaoFormatada = new Intl.DateTimeFormat('pt-br',{
+                            dateStyle: "short"
+                        }
+                    ).format(obtencao);
+                    
+                    const registroSistema = new Date(livro.creationTimeStamp);
+
+                    const registroSistemaFormatado = new Intl.DateTimeFormat('pt-BR', {
+                    dateStyle: 'short',
+                    timeStyle: 'short'
+                    }).format(registroSistema);
+                    const linhahtml = `
+                                        <ul class= "list-group list-group-flush">
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-upc-scan me-3"></i><strong>ISBN: </strong>${livro.isbn}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-book me-3"></i><strong>Titulo: </strong>${livro.titulo}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-person me-3"></i><strong>Autor: </strong>${livro.autor}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-calendar3 me-3"></i><strong>Ano de Publicação: </strong>${livro.anoPubli}
+                                            </li>
+                                            
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-calendar-event me-3"></i><strong>Obtenção: </strong>${obtencaoFormatada}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-boxes me-3"></i><strong>Estoque: </strong>${livro.estoque}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-clock-history me-3"></i><strong>Registro no Sistema: </strong>${registroSistemaFormatado}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-people me-3"></i><strong>Empréstimos Ativos: </strong>${livro.emprestantes.length}
+                                            </li>
+                                            
+                                        </ul>
+                    `
+
+                    document.getElementById("corpoDetalhesBook").innerHTML = linhahtml;
+                    const modalDetalhes = document.getElementById("modalDetalhesBook");
+                    const instanciaModal = new bootstrap.Modal(modalDetalhes);
+                    instanciaModal.show();
+
                 }
             });
 
@@ -238,5 +333,7 @@
                     instanciaModal.hide();
                 }
             });
+
+            
         </script>
     </html>

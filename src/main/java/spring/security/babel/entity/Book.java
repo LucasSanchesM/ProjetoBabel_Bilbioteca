@@ -20,7 +20,11 @@ public class Book {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "book_id")
+    
     private UUID bookId;
+
+    @Column(name="isbnBook")
+    private String isbn;
 
     @Column(name = "titulo")
     private String titulo;
@@ -45,11 +49,10 @@ public class Book {
     public Book() {
     }
 
-    
-
-    public Book(UUID bookId, String titulo, String autor, Integer anoPubli, Integer estoque,
+    public Book(UUID bookId, String isbn, String titulo, String autor, Integer anoPubli, Integer estoque,
             List<Emprestimo> emprestimos, Date obtencao, Instant creationTimeStamp) {
         this.bookId = bookId;
+        this.isbn = isbn;
         this.titulo = titulo;
         this.autor = autor;
         this.anoPubli = anoPubli;
@@ -127,6 +130,14 @@ public class Book {
 
     public void setObtencao(Date obtencao) {
         this.obtencao = obtencao;
+    }
+
+    public String getIsbn() {
+        return isbn;
+    }
+
+    public void setIsbn(String isbn) {
+        this.isbn = isbn;
     }
 
 }

@@ -13,8 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import spring.security.babel.controler.dtos.CreateBookDto;
-import spring.security.babel.entity.Book;
+import spring.security.babel.controler.dtos.GetBookResponseDto;
+import spring.security.babel.entity.BookListItemDto;
 import spring.security.babel.service.BookService;
+
 
 
 @RestController
@@ -38,11 +40,20 @@ public class BookController {
     
     @GetMapping("/list")
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
-    public ResponseEntity<List<Book>> listarLivros() {
+    public ResponseEntity<List<BookListItemDto>> listarLivros() {
         var lista = bookService.listarLivros();
         
         return ResponseEntity.ok(lista);
     }
+
+    @GetMapping("/{bookId}")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
+    public ResponseEntity<GetBookResponseDto> getBookByIDd(@PathVariable("bookId") String bookId) {
+        var book = bookService.verInfoLivro(bookId);
+
+        return ResponseEntity.ok(book);
+    }
+    
 
     @DeleteMapping("/excluir/{bookId}")
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
