@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import spring.security.babel.controler.dtos.CreateBookDto;
+import spring.security.babel.controler.dtos.EditBookRequestDto;
 import spring.security.babel.controler.dtos.GetBookResponseDto;
 import spring.security.babel.entity.Book;
 import spring.security.babel.entity.BookListItemDto;
@@ -62,5 +63,31 @@ public class BookService {
         List<String> emprestantes = book.getEmprestimos().stream().map(p -> p.getUser().getNome()).toList();
         
         return new GetBookResponseDto(book.getIsbn(), book.getTitulo(), book.getAutor(), book.getAnoPubli(), book.getEstoque(), book.getObtencao(), book.getCreationTimeStamp(), emprestantes);
+    }
+
+    public void editLivroById(String bookId, EditBookRequestDto editInfos){
+        var book = bookRepository.findById(UUID.fromString(bookId))
+                    .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND, "livro nao encontrado")));
+
+        if(editInfos.isbn() != null && !editInfos.isbn().isBlank()){
+            book.setIsbn(editInfos.isbn());
+        }
+        if(editInfos.titulo() != null && !editInfos.titulo().isBlank()){
+            book.setTitulo(editInfos.titulo());
+        }
+        if(editInfos.autor() != null && !editInfos.autor().isBlank()){
+            book.setAutor(editInfos.autor());
+        }
+        if(editInfos.anoPubli() != null){
+            book.setAnoPubli(editInfos.anoPubli());
+        }
+        if(editInfos.estoque() != null){
+            book.setEstoque(editInfos.estoque());
+        }
+        if(editInfos.obtencao() != null){
+            book.setObtencao(editInfos.obtencao());
+        }
+
+        bookRepository.save(book);
     }
 }

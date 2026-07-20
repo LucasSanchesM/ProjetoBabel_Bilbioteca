@@ -30,7 +30,6 @@
                     </div>
                 </div>
 
-
                 <!--Modal de adicionar livros -->
                 <div class="modal fade" id="modal_addLivros">
                     <div class="modal-dialog modal-lg">
@@ -42,19 +41,19 @@
                                 <form id="dadosCadastroLivro">
                                     <div class="mb-3">
                                         <label for="isbn" class="col-form-label">Isbn</label>
-                                        <input type="text" class="form-control" id="isbn" required>
+                                        <input placeholder="1234567890123" type="text" class="form-control" id="isbn" required>
 
                                         <label for="titulo" class="col-form-label">Titulo</label>
-                                        <input type="text" class="form-control" id="titulo" required>
+                                        <input placeholder="O Livro" type="text" class="form-control" id="titulo" required>
 
                                         <label for="autor" class="col-form-label">Autor</label>
-                                        <input type="text" class="form-control" id="autor" required>
+                                        <input placeholder="Escritor" type="text" class="form-control" id="autor" required>
 
                                         <label for="ano" class="col-form-label">Ano</label>
-                                        <input type="number" min="1000" class="form-control" id="ano" required>
+                                        <input placeholder="0" type="number" min="1000" class="form-control" id="ano" required>
 
                                         <label for="estoque" class="col-form-label">Estoque</label>
-                                        <input type="number" class="form-control" id="estoque" required>
+                                        <input placeholder="0" type="number" class="form-control" id="estoque" required>
 
                                         <label for="obtencao" class="col-form-label">Obtenção</label>
                                         <input type="date" class="form-control" id="obtencao" required>
@@ -73,22 +72,7 @@
                     </div>
                 </div >
 
-                <!--Modal de ver detalhes-->
-                <div class="modal fade" id="modalDetalhesBook">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <div class="modal-title fs-5">Detalhes</div>
-                            </div>
-                            <div id="corpoDetalhesBook" class="modal-body"></div>
-                            <div class="modal-footer">
-                                <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Fechar</button>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
+                <!--Tabela de exição de dados-->
                 <table class="table table-striped">
                     <thead>
                         <tr>
@@ -104,6 +88,78 @@
                         
                     </tbody>
                 </table>
+
+                <!--Modal de edição de dados-->
+                <div class="modal fade" id="modal_editBooks">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div class="modal-title fs-5">Editar Livro</div>
+                            </div>
+                            <div class="modal-body">
+                                <form id="dadosEdicaoLivro">
+                                    <div class="mb-3">
+                                        <label for="isbnEdit" class="col-form-label">Isbn</label>
+                                        <div class="position-relative mb-2">
+                                            <input type="text" class="form-control pe-5" id="isbnEdit" disabled>
+                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        </div>
+
+                                        <label for="tituloEdit" class="col-form-label">Titulo</label>
+                                        <div class="position-relative mb-2">
+                                            <input type="text" class="form-control pe-5" id="tituloEdit" disabled>
+                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        </div>
+
+                                        <label for="autorEdit" class="col-form-label">Autor</label>
+                                        <div class="position-relative mb-2">
+                                            <input type="text" class="form-control pe-5" id="autorEdit" disabled>
+                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        </div>
+
+                                        <label for="anoEdit" class="col-form-label">Ano</label>
+                                        <div class="position-relative mb-2">
+                                            <input type="number" class="form-control pe-5" id="anoEdit" disabled>
+                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        </div>
+
+                                        <label for="estoqueEdit" class="col-form-label">Estoque</label>
+                                        <div class="position-relative mb-2">
+                                            <input type="text" class="form-control pe-5" id="estoqueEdit" disabled>
+                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        </div>
+
+                                        <label for="obtencaoEdit" class="col-form-label">Obtencao</label>
+                                        <div class="position-relative mb-2">
+                                            <input type="date" class="form-control pe-5" id="obtencaoEdit" disabled>
+                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        </div>
+
+                                        <div id="mensagemSucessoEdit" class="alert alert-success mt-2 d-none" role="alert">Edição realizada com sucesso</div>
+                                        <div id="mensagemFalhaEdit" class="alert alert-danger d-none" role="alert">Não foi possivel realizar a edição</div>
+
+                                    </div>
+                                </form>
+                                <div class="modal-footer">
+                                    <button form="dadosCadastroLivro" type="submit" class="btn btn-primary">Adicionar</button>
+                                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Fechar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div >
 
                 <!--Modal de confimação de exclusão-->
                 <div class="modal fade" id="modalExclusao" data-bs-backdrop="static">
@@ -124,6 +180,21 @@
                     </div>
                 </div>
                 
+                <!--Modal de ver detalhes-->
+                <div class="modal fade" id="modalDetalhesBook">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div class="modal-title fs-5">Detalhes</div>
+                            </div>
+                            <div id="corpoDetalhesBook" class="modal-body"></div>
+                            <div class="modal-footer">
+                                <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Fechar</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
             </div>
         </body>
 
@@ -138,6 +209,7 @@
                 return new Date().getFullYear();
             }
 
+            //Cadastrar livro
             const formAddBook = document.getElementById("dadosCadastroLivro");
             formAddBook.addEventListener("submit", async function(evento) {
                 evento.preventDefault();
@@ -176,6 +248,7 @@
                 
             });
 
+            //Inserir dados do banco de dados na tabela
             async function pegarLista() {
 
                 const lista = await fetch("/books/list", {
@@ -221,23 +294,66 @@
                 });
             }
 
+            //Garantir que ao carregar a pagina a tabela seja atualizada
             window.addEventListener("load", function() {
                 pegarLista();
             });
 
+            //Redireciona para login quando token expira
             document.getElementById("btnRelogar").addEventListener("click", function(){
                 window.location.href = "index.html?aba=login";
             });
 
+            //Logica que coloca funcionalidade nos botões de gerenciamento(Edição, exclusão e ver detalhes)
             document.getElementById("corpoTabelaLivros").addEventListener("click", async function(evento){
                 const botaoEditar = evento.target.closest(".btn-editar");
                 const botaoExcluir = evento.target.closest(".btn-excluir");
                 const botaoDetalhes = evento.target.closest(".btn-ver-mais");
                 if(botaoEditar){
-                    const idLivro = botaoEditar.dataset.id;
+                    const livroInfo = await fetch(`/books/${botaoEditar.dataset.id}`, {
+                        method: "GET",
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        },
+                    });
 
+                    if(livroInfo.status != 200){
+                        console.log("ERRO");
+                        return;
+                    }
+                    
+                    const livro = await livroInfo.json();
+                    const obtencao = new Date(livro.obtencao);
+                    const obtencaoFormatada = new Intl.DateTimeFormat('pt-br',{
+                            dateStyle: "short"
+                        }
+                    ).format(obtencao);
+                    
+                    const registroSistema = new Date(livro.creationTimeStamp);
 
+                    const registroSistemaFormatado = new Intl.DateTimeFormat('pt-BR', {
+                    dateStyle: 'short',
+                    timeStyle: 'short'
+                    }).format(registroSistema);
+
+                    const linhahtmlIsbn = `${livro.isbn}`;
+                    const linhahtmlTitulo = `${livro.titulo}`;
+                    const linhtmlAutor = `${livro.autor}`;
+                    const linhahtmlAno = `${livro.anoPubli}`;
+                    const linhahtmlEstoque = `${livro.estoque}`;
+
+                    document.getElementById("isbnEdit").value = linhahtmlIsbn;
+                    document.getElementById("tituloEdit").value = linhahtmlTitulo;
+                    document.getElementById("autorEdit").value = linhtmlAutor;
+                    document.getElementById("anoEdit").value = linhahtmlAno;
+                    document.getElementById("estoqueEdit").value = linhahtmlEstoque;
+                    document.getElementById("obtencaoEdit").value = livro.obtencao.substring(0, 10);
+                    const modalDetalhes = document.getElementById("modal_editBooks");
+                    const instanciaModal = new bootstrap.Modal(modalDetalhes);
+                    instanciaModal.show();
                 }
+
+                //Logica para botão de exclusão, apenas chama o modal para confirmação e define variavel global(idLivroExclusão)
                 else if(botaoExcluir){
                     const modalDanger = document.getElementById("modalExclusao");
                     const instanciaModal = new bootstrap.Modal(modalDanger);
@@ -245,6 +361,8 @@
                     idLivroExclusao = botaoExcluir.dataset.id;
                     
                 }
+                
+                //Logica para botão de detalhes, ele pega o id armazenado no botão e envia uma requisição no id para pegar informações
                 else if(botaoDetalhes){
                     const livroInfo = await fetch(`/books/${botaoDetalhes.dataset.id}`, {
                         method: "GET",
@@ -316,8 +434,11 @@
                     instanciaModal.show();
 
                 }
+            
+                
             });
 
+            //Logica responsavel por exclusão (escuta a confirmação no modal de exclusão)
             document.getElementById("confirmarExclusaoLivro").addEventListener("click", async function(){
                 const response = await fetch(`books/excluir/${idLivroExclusao}`, {
                     method: "DELETE",

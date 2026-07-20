@@ -8,14 +8,17 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import spring.security.babel.controler.dtos.CreateBookDto;
+import spring.security.babel.controler.dtos.EditBookRequestDto;
 import spring.security.babel.controler.dtos.GetBookResponseDto;
 import spring.security.babel.entity.BookListItemDto;
 import spring.security.babel.service.BookService;
+
 
 
 
@@ -59,6 +62,13 @@ public class BookController {
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
     public ResponseEntity<Void> excluirLivro(@PathVariable("bookId") String bookId){
         bookService.deleteBook(bookId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("editar/{bookId}")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
+    public ResponseEntity<Void> editarLivro(@PathVariable("bookId") String bookId, @RequestBody EditBookRequestDto edit) {
+        bookService.editLivroById(bookId, edit);
         return ResponseEntity.ok().build();
     }
 }
