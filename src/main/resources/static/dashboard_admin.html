@@ -102,7 +102,7 @@
                                         <label for="isbnEdit" class="col-form-label">Isbn</label>
                                         <div class="position-relative mb-2">
                                             <input type="text" class="form-control pe-5" id="isbnEdit" disabled>
-                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                            <button id="isbnEditButton" type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
                                         </div>
@@ -110,7 +110,7 @@
                                         <label for="tituloEdit" class="col-form-label">Titulo</label>
                                         <div class="position-relative mb-2">
                                             <input type="text" class="form-control pe-5" id="tituloEdit" disabled>
-                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                            <button id="tituloEditButton" type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
                                         </div>
@@ -118,7 +118,7 @@
                                         <label for="autorEdit" class="col-form-label">Autor</label>
                                         <div class="position-relative mb-2">
                                             <input type="text" class="form-control pe-5" id="autorEdit" disabled>
-                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                            <button id="autorEditButton" type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
                                         </div>
@@ -126,7 +126,7 @@
                                         <label for="anoEdit" class="col-form-label">Ano</label>
                                         <div class="position-relative mb-2">
                                             <input type="number" class="form-control pe-5" id="anoEdit" disabled>
-                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                            <button id="anoEditButton" type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
                                         </div>
@@ -134,7 +134,7 @@
                                         <label for="estoqueEdit" class="col-form-label">Estoque</label>
                                         <div class="position-relative mb-2">
                                             <input type="text" class="form-control pe-5" id="estoqueEdit" disabled>
-                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                            <button id="estoqueEditButton" type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
                                         </div>
@@ -142,24 +142,38 @@
                                         <label for="obtencaoEdit" class="col-form-label">Obtencao</label>
                                         <div class="position-relative mb-2">
                                             <input type="date" class="form-control pe-5" id="obtencaoEdit" disabled>
-                                            <button type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
+                                            <button id = "obtencaoEditButton" type="button" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 btn-liberar-campo">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
                                         </div>
-
-                                        <div id="mensagemSucessoEdit" class="alert alert-success mt-2 d-none" role="alert">Edição realizada com sucesso</div>
                                         <div id="mensagemFalhaEdit" class="alert alert-danger d-none" role="alert">Não foi possivel realizar a edição</div>
-
                                     </div>
                                 </form>
                                 <div class="modal-footer">
-                                    <button form="dadosCadastroLivro" type="submit" class="btn btn-primary">Adicionar</button>
-                                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Fechar</button>
+                                    <button form="dadosEdicaoLivro" type="submit" class="btn btn-primary">Editar</button>
+                                    <button id="btnFecharEdit" type="button" class="btn btn-danger" data-bs-dismiss="modal">Fechar</button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div >
+
+                <!--Toast de aviso de edição bem sucedida-->
+                <div class="toast-container text-success position-fixed top-0 start-0 p-3">
+                    <div id="avisoEditSucess" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                        <div class="toast-header">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <strong class="me-auto text-success">Babel</strong>
+                            <small>Edição</small>
+                            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                        <div class="toast-body">
+                            Edição Realizada com sucesso
+                        </div>
+                    </div>
+
+                </div>
+
 
                 <!--Modal de confimação de exclusão-->
                 <div class="modal fade" id="modalExclusao" data-bs-backdrop="static">
@@ -202,6 +216,7 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
         <script>
             let idLivroExclusao;
+            let idLivroEdit;
             const token = localStorage.getItem("token");
             const inputAno = document.getElementById("ano");
             inputAno.max = pegarAnoAtual();
@@ -238,7 +253,12 @@
                     },
                     body: JSON.stringify(dadosRequest)
                 });
-
+                if(livro.status == 401){
+                        const modalWarning = document.getElementById("modal_tokenExpirado");
+                        const instanciaModal = new bootstrap.Modal(modalWarning);
+                        instanciaModal.show();
+                        return;
+                    }
                 if(response.status == 200){
                     document.getElementById("mensagemSucessoAdd").classList.remove("d-none");
                     pegarLista();
@@ -316,7 +336,12 @@
                             "Authorization": "Bearer " + token
                         },
                     });
-
+                    if(livro.status == 401){
+                        const modalWarning = document.getElementById("modal_tokenExpirado");
+                        const instanciaModal = new bootstrap.Modal(modalWarning);
+                        instanciaModal.show();
+                        return;
+                    }
                     if(livroInfo.status != 200){
                         console.log("ERRO");
                         return;
@@ -348,6 +373,7 @@
                     document.getElementById("anoEdit").value = linhahtmlAno;
                     document.getElementById("estoqueEdit").value = linhahtmlEstoque;
                     document.getElementById("obtencaoEdit").value = livro.obtencao.substring(0, 10);
+                    idLivroEdit = botaoEditar.dataset.id;
                     const modalDetalhes = document.getElementById("modal_editBooks");
                     const instanciaModal = new bootstrap.Modal(modalDetalhes);
                     instanciaModal.show();
@@ -453,8 +479,129 @@
                     const instanciaModal = bootstrap.Modal.getInstance(modalDanger);
                     instanciaModal.hide();
                 }
+                if(response.status == 401){
+                    const modalWarning = document.getElementById("modal_tokenExpirado");
+                    const instanciaModal = new bootstrap.Modal(modalWarning);
+                    instanciaModal.show();
+                    return;
+                }
             });
 
+            //(As 6 linhas funções abaixo são responsaveis por habilitar e desabilitar campos de edição
+            document.getElementById("isbnEditButton").addEventListener("click", function(){
+                const btn = document.getElementById("isbnEdit");
+                if(btn.disabled == true){
+                    btn.disabled = false;
+                }
+                else{
+                    btn.disabled = true;
+                }
+            });
+            document.getElementById("tituloEditButton").addEventListener("click", function(){
+                const btn = document.getElementById("tituloEdit");
+                if(btn.disabled == true){
+                    btn.disabled = false;
+                }
+                else{
+                    btn.disabled = true;
+                }
+            });
+            document.getElementById("autorEditButton").addEventListener("click", function(){
+                const btn = document.getElementById("autorEdit");
+                if(btn.disabled == true){
+                    btn.disabled = false;
+                }
+                else{
+                    btn.disabled = true;
+                }
+            });
+            document.getElementById("anoEditButton").addEventListener("click", function(){
+                const btn = document.getElementById("anoEdit");
+                if(btn.disabled == true){
+                    btn.disabled = false;
+                }
+                else{
+                    btn.disabled = true;
+                }
+            });
+            document.getElementById("estoqueEditButton").addEventListener("click", function(){
+                const btn = document.getElementById("estoqueEdit");
+                if(btn.disabled == true){
+                    btn.disabled = false;
+                }
+                else{
+                    btn.disabled = true;
+                }
+            });
+            document.getElementById("obtencaoEditButton").addEventListener("click", function(){
+                const btn = document.getElementById("obtencaoEdit");
+                if(btn.disabled == true){
+                    btn.disabled = false;
+                }
+                else{
+                    btn.disabled = true;
+                }
+            });
             
+            //Responsavel por deixar os campos desabilitados quando o usuario clica em fechar o modal
+            document.getElementById("btnFecharEdit").addEventListener("click", function(){
+                document.getElementById("isbnEdit").disabled = true;
+                document.getElementById("tituloEdit").disabled = true;
+                document.getElementById("autorEdit").disabled = true;
+                document.getElementById("anoEdit").disabled = true;
+                document.getElementById("estoqueEdit").disabled = true;
+                document.getElementById("obtencaoEdit").disabled = true;
+
+            });
+            
+            //Reponsavel por enviar dados de formulario de edição para o backend
+            const form = document.getElementById("dadosEdicaoLivro");
+            form.addEventListener("submit", async function(evento){
+                evento.preventDefault();
+
+                const isbn = document.getElementById("isbnEdit").value.trim();
+                const titulo = document.getElementById("tituloEdit").value.trim();
+                const autor = document.getElementById("autorEdit").value.trim();
+                const ano = document.getElementById("anoEdit").value.trim();
+                const estoque = document.getElementById("estoqueEdit").value;
+                const obtencao = document.getElementById("obtencaoEdit").value;
+
+                const dados = {
+                    isbn: isbn,
+                    titulo: titulo,
+                    autor: autor,
+                    anoPubli: ano,
+                    estoque: estoque,
+                    obtencao: obtencao
+                }
+
+                const response = await fetch(`/books/editar/${idLivroEdit}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify(dados)
+                });
+                if(response.status == 401){
+                    const modalWarning = document.getElementById("modal_tokenExpirado");
+                    const instanciaModal = new bootstrap.Modal(modalWarning);
+                    instanciaModal.show();
+                    return;
+                }
+                if(response.status != 200){
+                    console.log("Erro: ", await response.json());
+                    document.getElementById("mensagemFalhaEdit").classList.remove("d-none");
+                    return;
+                }
+
+                const modalForm = document.getElementById("modal_editBooks");
+                const instanciaModalForm = bootstrap.Modal.getOrCreateInstance(modalForm);
+                instanciaModalForm.hide();
+                pegarLista();
+                var toastElemento = document.getElementById("avisoEditSucess");
+                var toast = new bootstrap.Toast(toastElemento);
+                toast.show();
+            });
         </script>
     </html>
