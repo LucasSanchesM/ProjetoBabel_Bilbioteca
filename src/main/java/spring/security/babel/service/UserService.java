@@ -14,13 +14,13 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import spring.security.babel.controler.dtos.CreateEmprestimoDto;
 import spring.security.babel.controler.dtos.CreateUserDto;
-import spring.security.babel.controler.dtos.EmprestimoRequestDto;
-import spring.security.babel.controler.dtos.EmprestimoReturnDto;
-import spring.security.babel.controler.dtos.GetUserListItemDto;
-import spring.security.babel.controler.dtos.ListarItemEmprestimoDto;
-import spring.security.babel.controler.dtos.LogarUserDto;
+import spring.security.babel.controler.dtos.EmprestimosByUserIdDto;
+import spring.security.babel.controler.dtos.EmprestimosItemListDto;
+import spring.security.babel.controler.dtos.LoginRequestDto;
 import spring.security.babel.controler.dtos.LoginResponseDto;
+import spring.security.babel.controler.dtos.UserResponseDto;
 import spring.security.babel.entity.Emprestimo;
 import spring.security.babel.entity.Role;
 import spring.security.babel.entity.Role.Values;
@@ -79,7 +79,7 @@ public class UserService {
         return user;
     }
 
-    public LoginResponseDto logar(LogarUserDto logarUserDto) {
+    public LoginResponseDto logar(LoginRequestDto logarUserDto) {
         var userExists = userRepository.findByEmail(logarUserDto.email());
         if (userExists.isEmpty() || !passwordEncoder.matches(logarUserDto.password(), userExists.get().getPassword())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED ,"emaill ou senha invalidos");
@@ -109,9 +109,9 @@ public class UserService {
         return response;
     }
 
-    public List<GetUserListItemDto> listarUsuarios() {
+    public List<UserResponseDto> listarUsuarios() {
         return userRepository.findAll().stream()
-                                .map(user -> (new GetUserListItemDto(user.getUserId().toString(),
+                                .map(user -> (new UserResponseDto(user.getUserId().toString(),
                                                                         user.getNome(),
                                                                         user.getEmail(),
                                                                         user.getPassword(),
@@ -129,7 +129,7 @@ public class UserService {
         }
     }
 
-    public void associarPessoa_Livro_ById(String userId, EmprestimoRequestDto emprestimoRequestDto) {
+    public void associarPessoa_Livro_ById(String userId, CreateEmprestimoDto emprestimoRequestDto) {
         var user = userRepository.findById(UUID.fromString(userId))
                 .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND, "usuario ou livro inexistente")));
         var book = bookRepository.findById(UUID.fromString(emprestimoRequestDto.bookId()))
@@ -147,11 +147,11 @@ public class UserService {
         emprestimoRepository.save(emprestimo);
     }
 
-    public List<EmprestimoReturnDto> listarLivrosDoUsuario(String userId) {
+    public List<EmprestimosByUserIdDto> listarLivrosDoUsuario(String userId) {
         var user = userRepository.findById(UUID.fromString(userId))
                 .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND)));
 
-        var listaLivros = user.getEmprestimos().stream().map(emprestimo -> (new EmprestimoReturnDto(emprestimo.getBook().getBookId().toString(),
+        var listaLivros = user.getEmprestimos().stream().map(emprestimo -> (new EmprestimosByUserIdDto(emprestimo.getBook().getBookId().toString(),
                                                                                                     emprestimo.getBook().getTitulo(),
                                                                                                     emprestimo.getBook().getAutor(),
                                                                                                     emprestimo.getBook().getAnoPubli(),
@@ -159,10 +159,10 @@ public class UserService {
         return listaLivros;
     }
 
-    public List<ListarItemEmprestimoDto> listarTodosEmprestimos(){
+    public List<EmprestimosItemListDto> listarTodosEmprestimos(){
         
         return emprestimoRepository.findAll().stream()
-                        .map(dado -> (new ListarItemEmprestimoDto(  dado.getUser().getNome(),
+                        .map(dado -> (new EmprestimosItemListDto(  dado.getUser().getNome(),
                                                                     dado.getBook().getTitulo(),
                                                                     dado.isDevolvido(),
                                                                     dado.getDataEmprestimo(),

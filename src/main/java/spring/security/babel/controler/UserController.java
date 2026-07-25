@@ -16,11 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletResponse;
 import spring.security.babel.controler.dtos.CreateUserDto;
-import spring.security.babel.controler.dtos.EmprestimoRequestDto;
-import spring.security.babel.controler.dtos.EmprestimoReturnDto;
-import spring.security.babel.controler.dtos.GetUserListItemDto;
-import spring.security.babel.controler.dtos.ListarItemEmprestimoDto;
-import spring.security.babel.controler.dtos.LogarUserDto;
+import spring.security.babel.controler.dtos.CreateEmprestimoDto;
+import spring.security.babel.controler.dtos.EmprestimosByUserIdDto;
+import spring.security.babel.controler.dtos.UserResponseDto;
+import spring.security.babel.controler.dtos.EmprestimosItemListDto;
+import spring.security.babel.controler.dtos.LoginRequestDto;
 import spring.security.babel.controler.dtos.LoginResponseDto;
 import spring.security.babel.entity.User;
 import spring.security.babel.service.UserService;
@@ -51,7 +51,7 @@ public class UserController {
     }
     
     @PostMapping("/logar")
-    public ResponseEntity<LoginResponseDto> login(@RequestBody LogarUserDto logarUserDto, HttpServletResponse response) {
+    public ResponseEntity<LoginResponseDto> login(@RequestBody LoginRequestDto logarUserDto, HttpServletResponse response) {
         var token = userService.logar(logarUserDto);
         
         return ResponseEntity.ok(token);
@@ -59,7 +59,7 @@ public class UserController {
     
     @GetMapping("/listar")
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
-    public ResponseEntity<List<GetUserListItemDto>> listarUsuarios() {
+    public ResponseEntity<List<UserResponseDto>> listarUsuarios() {
         var listaUsuarios = userService.listarUsuarios();
         return ResponseEntity.ok(listaUsuarios);
     }
@@ -80,7 +80,7 @@ public class UserController {
 
     @PostMapping("/emprestimo")
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC', 'SCOPE_SUPERVISOR')")
-    public ResponseEntity<Void> emprestarLivro(@AuthenticationPrincipal Jwt jwt, @RequestBody EmprestimoRequestDto emprestimoRequestDto) {
+    public ResponseEntity<Void> emprestarLivro(@AuthenticationPrincipal Jwt jwt, @RequestBody CreateEmprestimoDto emprestimoRequestDto) {
         String userId = jwt.getSubject();
         userService.associarPessoa_Livro_ById(userId, emprestimoRequestDto);
         
@@ -89,14 +89,14 @@ public class UserController {
     
     @GetMapping("/emprestimo")
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC', 'SCOPE_SUPERVISOR')")
-    public ResponseEntity<List<EmprestimoReturnDto>> verEmprestimoPeloUsuario(@AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<List<EmprestimosByUserIdDto>> verEmprestimoPeloUsuario(@AuthenticationPrincipal Jwt jwt) {
         var lista = userService.listarLivrosDoUsuario(jwt.getSubject());
         return ResponseEntity.ok(lista);
     }
     
     @GetMapping("/listaremprestimos")
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
-    public ResponseEntity<List<ListarItemEmprestimoDto>> listarEmprestimosAtivos() {
+    public ResponseEntity<List<EmprestimosItemListDto>> listarEmprestimosAtivos() {
         var lista = userService.listarTodosEmprestimos();
         return ResponseEntity.ok(lista);
     }

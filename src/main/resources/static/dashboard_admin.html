@@ -33,6 +33,8 @@
         <body>
 
             <div class="layout">
+
+                <!--div onde fica localizado o cabeçalho/banner do site-->
                 <div class="header">
                     <nav class="navbar bg-dark navbar-expand-lg">
                         <div class="container-fluid  justify-content-center">
@@ -42,41 +44,17 @@
                     </nav>
                 </div>
 
+                <!--div onde fica localizado o menu de funcionalidades do sistema-->
                 <div class="sidebar">
                     <button id="btnGerenciarLivros" type="button" class="btn btn-sm btn-outline-secondary active mb-1">Gerenciar Livros <i class="bi bi-book me-2"></i></button>
                     <button id="btnGerenciarEmprestimos" type="button" class="btn btn-sm btn-outline-secondary mb-1">Gerenciar Emprestimos <i class="bi bi-box-seam"></i></button>
                     <button id="btnGerenciarUsuarios" type="button" class="btn btn-sm btn-outline-secondary mb-1">Gerenciar Usuarios <i class="bi bi-person"></i></button>
                 </div>
                 
+                <!--div onde fica localizado o painel principal de exibição-->
                 <div class="main bg-light">
-                    <section id="gerenciarLivros">
-                        <div class="container mt-5">
 
-                        <div class="card shadow border-0">
-                            <div class="card-body">
-                                <button type="button" class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="#modal_addLivros">Adicionar Livros</button>
-
-                                <!--Tabela de exição de dados de cadastro de livros-->
-                                <table class="table table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th>Titulo</th>
-                                            <th>Autor</th>
-                                            <th>Ano</th>
-                                            <th class="text-center">Estoque</th>
-                                            <th>Obtenção</th>
-                                            <th class="w-auto border-0"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="corpoTabelaLivros">
-                                        
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </section>
-                        
-                        <!--Modal para quando detecta que o token está expirado-->
+                    <!--Modal para quando detecta que o token está expirado-->
                         <div class="modal fade" id="modal_tokenExpirado" aria-labelledby="exampleModalLabel" aria-hidden="true">
                             <div class="modal-dialog">
                                 <div class="modal-content">
@@ -256,7 +234,38 @@
 
                             </div>
                         </div>
-                    
+
+
+                    <!--Seção para gerenciar Livros-->
+                    <section id="gerenciarLivros">
+                        <div class="container mt-5">
+
+                        <div class="card shadow border-0">
+                            <div class="card-body">
+                                <button type="button" class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="#modal_addLivros">Adicionar Livros</button>
+
+                                <!--Tabela de exição de dados de cadastro de livros-->
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Titulo</th>
+                                            <th>Autor</th>
+                                            <th>Ano</th>
+                                            <th class="text-center">Estoque</th>
+                                            <th>Obtenção</th>
+                                            <th class="w-auto border-0"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="corpoTabelaLivros">
+                                        
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                        
+                        
+                    <!--Seção para gerenciar Usuarios-->
                     <section id="gerenciarUsuarios" class="d-none">
                         <div class="container mt-5">
                             <div class="card shadow border-0">
@@ -283,6 +292,7 @@
                         </div>
                     </section>
 
+                    <!--Seção para gerenciar Emprestimo-->
                     <section id="gerenciarEmprestimos" class="d-none">
                         <div class="container mt-5">
                             <div class="card shadow border-0">
@@ -373,26 +383,28 @@
                 document.getElementById("mensagemSucessoAdd").classList.add("d-none");
             });
 
-            //Inserir dados do banco de dados na tabela
+            //Inserir dados do banco de dados nas tabelas de livro, usuario e emprestimo
             async function pegarLista() {
 
-                //fetch com pegar dados de livro
+                //fetch com pegar dados de livros
                 const lista = await fetch("/books/list", {
                     method: "GET",
                     headers:{
                         "Authorization": "Bearer " + token
                     }
                 });
+                //tratamento de erros
                 if(lista.status != 200){
                     const modalWarning = document.getElementById("modal_tokenExpirado");
                     const instanciaModal = new bootstrap.Modal(modalWarning);
                     instanciaModal.show();
                     return;
                 }
-                //json contendo os dados do livro
+                //json contendo os dados dos livros
                 const livros = await lista.json();
                 console.log(livros);
                 document.getElementById("corpoTabelaLivros").innerHTML = "";
+                //inserção de linhas html para exibir dados dos livros
                 livros.forEach(function(livro){
                     const obtencao = new Date(livro.obtencao);
                     const obtencaoFormatada = new Intl.DateTimeFormat('pt-br',{
@@ -425,16 +437,18 @@
                         "Authorization": "Bearer " + token
                     }
                 });
+                //tratamento de erros
                 if(usuarioList.status == 401){
                     const modalWarning = document.getElementById("modal_tokenExpirado");
                     const instanciaModal = new bootstrap.Modal(modalWarning);
                     instanciaModal.show();
                     return;
                 }
-                //json contendo os dados do usuario
+                //json contendo os dados dos usuarios
                 const usuarios = await usuarioList.json();
                 console.log(usuarios);
                 document.getElementById("corpoTabelaUsuarios").innerHTML = "";
+                //inserção de linhas html para exibir dados dos usuarios
                 usuarios.forEach(function(usuario){
                     const criacaoConta = new Date(usuario.creationTimeStamp);
                     const criacaoContaFormatada = new Intl.DateTimeFormat('pt-br',{
@@ -460,24 +474,26 @@
 
                     document.getElementById("corpoTabelaUsuarios").innerHTML += linhaHtml2;
                 });
-            
+                
+                //fetch para pegar dados de emprestimos
                 const emprestimosList = await fetch("/user/listaremprestimos", {
                     method: "GET",
                     headers: {
                         "Authorization": "Bearer " + token
                     }
                 });
-            
+                //tratamento de erros
                 if(emprestimosList.status == 401){
                     const modalWarning = document.getElementById("modal_tokenExpirado");
                     const instanciaModal = new bootstrap.Modal(modalWarning);
                     instanciaModal.show();
                     return;
                 }
+                //json contendo os dados dos emprestimos
                 const emprestimos = await emprestimosList.json();
-
                 console.log(emprestimos);
                 document.getElementById("corpoTabelaEmprestimos").innerHTML = ""
+                //inserção de linhas html para exibir dados dos emprestimos
                 emprestimos.forEach(function(emprestimo){
                     const dataEmprestimo = new Date(emprestimo.dataEmprestimo);
                     const dataEmprestimoFormatada = new Intl.DateTimeFormat('pt-br',{
@@ -512,12 +528,12 @@
 
             }
 
-            //Garantir que ao carregar a pagina a tabela seja atualizada
+            //Garante que ao carregar a pagina as tabelas sejam atualizadas, chamando função de pegar lista
             window.addEventListener("load", function() {
                 pegarLista();
             });
 
-            //Redireciona para login quando token expira
+            //Redireciona para login quando token expira, (ouve o botão de relogar no modal para aviso de token expirado)
             document.getElementById("btnRelogar").addEventListener("click", function(){
                 window.location.href = "index.html?aba=login";
             });
@@ -526,7 +542,7 @@
                 return "•".repeat(senha.length);
             }
 
-            //Logica que coloca funcionalidade nos botões de gerenciamento(Edição, exclusão e ver detalhes)
+            //Logica que coloca funcionalidade nos botões de gerenciamento(Edição, exclusão e ver detalhes) de livros
             document.getElementById("corpoTabelaLivros").addEventListener("click", async function(evento){
                 const botaoEditar = evento.target.closest(".btn-editar");
                 const botaoExcluir = evento.target.closest(".btn-excluir");
@@ -666,7 +682,7 @@
                 
             });
 
-            //Logica responsavel por exclusão (escuta a confirmação no modal de exclusão)
+            //Logica responsavel por exclusão (escuta a confirmação no modal de exclusão) de livros
             document.getElementById("confirmarExclusaoLivro").addEventListener("click", async function(){
                 const response = await fetch(`books/excluir/${idLivroExclusao}`, {
                     method: "DELETE",
@@ -689,7 +705,7 @@
                 }
             });
 
-            //(As 6 linhas funções abaixo são responsaveis por habilitar e desabilitar campos de edição
+            //(As 6 linhas funções abaixo são responsaveis por habilitar e desabilitar campos de edição na seçao de livros
             document.getElementById("isbnEditButton").addEventListener("click", function(){
                 const btn = document.getElementById("isbnEdit");
                 if(btn.disabled == true){
@@ -818,7 +834,7 @@
                 document.getElementById("gerenciarUsuarios").classList.remove("d-none");
             });
 
-            //Responsavel por carregqr seção de gerenciar livros quando botão é pressionado
+            //Responsavel por carregar seção de gerenciar livros quando botão é pressionado
             document.getElementById("btnGerenciarLivros").addEventListener("click", function(){
                 document.getElementById("btnGerenciarUsuarios").classList.remove("active");
                 document.getElementById("btnGerenciarEmprestimos").classList.remove("active");
