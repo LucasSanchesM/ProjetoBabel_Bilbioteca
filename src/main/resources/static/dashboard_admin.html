@@ -296,10 +296,10 @@
                                             <th>Pessoa</th>
                                             <th>Livro</th>
                                             <th>Data de Emprestimo</th>
-                                            <th>Devolvido</th>
+                                            <th class="text-center">Devolvido</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="corpoTabelaEmprestimo">
+                                    <tbody id="corpoTabelaEmprestimos">
                                         
                                     </tbody>
                                 </table>
@@ -376,6 +376,7 @@
             //Inserir dados do banco de dados na tabela
             async function pegarLista() {
 
+                //fetch com pegar dados de livro
                 const lista = await fetch("/books/list", {
                     method: "GET",
                     headers:{
@@ -388,10 +389,9 @@
                     instanciaModal.show();
                     return;
                 }
-
+                //json contendo os dados do livro
                 const livros = await lista.json();
                 console.log(livros);
-                
                 document.getElementById("corpoTabelaLivros").innerHTML = "";
                 livros.forEach(function(livro){
                     const obtencao = new Date(livro.obtencao);
@@ -418,23 +418,22 @@
                     document.getElementById("corpoTabelaLivros").innerHTML += linhaHtml;
                 });
 
-
+                //fetch para pegar dados de usuarios
                 const usuarioList = await fetch("/user/listar", {
                     method: "GET",
                     headers:{
                         "Authorization": "Bearer " + token
                     }
                 });
-                if(lista.status != 200){
+                if(usuarioList.status == 401){
                     const modalWarning = document.getElementById("modal_tokenExpirado");
                     const instanciaModal = new bootstrap.Modal(modalWarning);
                     instanciaModal.show();
                     return;
                 }
-
+                //json contendo os dados do usuario
                 const usuarios = await usuarioList.json();
                 console.log(usuarios);
-                
                 document.getElementById("corpoTabelaUsuarios").innerHTML = "";
                 usuarios.forEach(function(usuario){
                     const criacaoConta = new Date(usuario.creationTimeStamp);
@@ -448,7 +447,7 @@
                             <td>${usuario.nome}</td>
                             <td>${usuario.email}</td>
                             <td>${mascararSenhaUsuario(usuario.password)}</td>
-                            <td  class="text-center">${usuario.emprestimos.length}</td>
+                            <td  class="text-center">${usuario.emprestimoReturnDtos.length}</td>
                             <td>${criacaoContaFormatada}</td>
                             <td class="w-auto border-0">
                                 <button type="button" class="btn btn-sm btn-warning btn-editar" data-id="${usuario.userId}"> <i class="bi bi-pencil-fill"></i> </button>
@@ -461,6 +460,56 @@
 
                     document.getElementById("corpoTabelaUsuarios").innerHTML += linhaHtml2;
                 });
+            
+                const emprestimosList = await fetch("/user/listaremprestimos", {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+            
+                if(emprestimosList.status == 401){
+                    const modalWarning = document.getElementById("modal_tokenExpirado");
+                    const instanciaModal = new bootstrap.Modal(modalWarning);
+                    instanciaModal.show();
+                    return;
+                }
+                const emprestimos = await emprestimosList.json();
+
+                console.log(emprestimos);
+                document.getElementById("corpoTabelaEmprestimos").innerHTML = ""
+                emprestimos.forEach(function(emprestimo){
+                    const dataEmprestimo = new Date(emprestimo.dataEmprestimo);
+                    const dataEmprestimoFormatada = new Intl.DateTimeFormat('pt-br',{
+                            dateStyle: "short"
+                        }
+                    ).format(dataEmprestimo);
+                    
+                    console.log(dataEmprestimoFormatada);
+                    let devolvido = "";
+                    if(emprestimo.devolvido){
+                        devolvido = "<i class=\"bi bi-check-circle bg-success text-light p-1 rounded\"></i>";
+                    }else{
+                        devolvido = "<i class=\"bi bi-x-circle bg-danger text-light p-1 rounded\"></i>"
+                    }
+
+                    const linhaHtml3 = `
+                        <tr>
+                            <td>${emprestimo.pessoa}</td>
+                            <td>${emprestimo.livro}</td>
+                            <td>${dataEmprestimoFormatada}</td>
+                            <td class="text-center">${devolvido}</td>
+                            <td class="w-auto border-0">
+                                <button type="button" class="btn btn-sm btn-warning btn-editar" data-id="${emprestimo.emprestimoId}"> <i class="bi bi-pencil-fill"></i> </button>
+                                <button type="button" class="btn btn-sm btn-danger btn-excluir" data-id="${emprestimo.emprestimoId}"> <i class="bi bi-trash"></i></button>
+                                <button type="button" class="btn btn-sm btn-secondary btn-ver-mais" data-id="${emprestimo.emprestimoId}"> <i class="bi bi-eye"></i></button>
+
+                            </td>
+                        </tr>
+                    `;
+                    document.getElementById("corpoTabelaEmprestimos").innerHTML += linhaHtml3;
+                });
+
             }
 
             //Garantir que ao carregar a pagina a tabela seja atualizada

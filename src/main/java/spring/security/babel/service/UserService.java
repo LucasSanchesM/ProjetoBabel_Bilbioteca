@@ -17,6 +17,8 @@ import org.springframework.web.server.ResponseStatusException;
 import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.EmprestimoRequestDto;
 import spring.security.babel.controler.dtos.EmprestimoReturnDto;
+import spring.security.babel.controler.dtos.GetUserListItemDto;
+import spring.security.babel.controler.dtos.ListarItemEmprestimoDto;
 import spring.security.babel.controler.dtos.LogarUserDto;
 import spring.security.babel.controler.dtos.LoginResponseDto;
 import spring.security.babel.entity.Emprestimo;
@@ -37,6 +39,8 @@ public class UserService {
     private final RoleRepository roleRepository;
     private final BookRepository bookRepository;
     private final EmprestimoRepository emprestimoRepository;
+
+    
 
     public UserService(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder, JwtEncoder encoder,
             RoleRepository roleRepository, BookRepository bookRepository, EmprestimoRepository emprestimoRepository) {
@@ -105,8 +109,14 @@ public class UserService {
         return response;
     }
 
-    public List<User> listarUsuarios() {
-        return userRepository.findAll();
+    public List<GetUserListItemDto> listarUsuarios() {
+        return userRepository.findAll().stream()
+                                .map(user -> (new GetUserListItemDto(user.getUserId().toString(),
+                                                                        user.getNome(),
+                                                                        user.getEmail(),
+                                                                        user.getPassword(),
+                                                                        listarLivrosDoUsuario(user.getUserId().toString()),
+                                                                        user.getCreationTimeStamp()))).toList();
     }
 
     public void deletarUsuario(String userId) {
@@ -147,5 +157,17 @@ public class UserService {
                                                                                                     emprestimo.getBook().getAnoPubli(),
                                                                                                     emprestimo.getDataEmprestimo()))).collect(Collectors.toList());
         return listaLivros;
+    }
+
+    public List<ListarItemEmprestimoDto> listarTodosEmprestimos(){
+        
+        return emprestimoRepository.findAll().stream()
+                        .map(dado -> (new ListarItemEmprestimoDto(  dado.getUser().getNome(),
+                                                                    dado.getBook().getTitulo(),
+                                                                    dado.isDevolvido(),
+                                                                    dado.getDataEmprestimo(),
+                                                                    dado.getDataDevolucao(),
+                                                                    dado.getEmprestimoId().toString())))
+                                                                .toList();
     }
 }

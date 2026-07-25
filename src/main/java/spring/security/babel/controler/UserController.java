@@ -18,10 +18,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.EmprestimoRequestDto;
 import spring.security.babel.controler.dtos.EmprestimoReturnDto;
+import spring.security.babel.controler.dtos.GetUserListItemDto;
+import spring.security.babel.controler.dtos.ListarItemEmprestimoDto;
 import spring.security.babel.controler.dtos.LogarUserDto;
 import spring.security.babel.controler.dtos.LoginResponseDto;
 import spring.security.babel.entity.User;
 import spring.security.babel.service.UserService;
+
 
 
 
@@ -56,7 +59,7 @@ public class UserController {
     
     @GetMapping("/listar")
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
-    public ResponseEntity<List<User>> listarUsuarios() {
+    public ResponseEntity<List<GetUserListItemDto>> listarUsuarios() {
         var listaUsuarios = userService.listarUsuarios();
         return ResponseEntity.ok(listaUsuarios);
     }
@@ -70,7 +73,7 @@ public class UserController {
     
     @DeleteMapping("/delete/{userId}")
     @PreAuthorize("hasAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
-    public ResponseEntity<Void> DeleteUserById(@PathVariable("userId") String userId){
+    public ResponseEntity<Void> deleteUserById(@PathVariable("userId") String userId){
         userService.deletarUsuario(userId);
         return ResponseEntity.ok().build();
     }
@@ -91,5 +94,11 @@ public class UserController {
         return ResponseEntity.ok(lista);
     }
     
+    @GetMapping("/listaremprestimos")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
+    public ResponseEntity<List<ListarItemEmprestimoDto>> listarEmprestimosAtivos() {
+        var lista = userService.listarTodosEmprestimos();
+        return ResponseEntity.ok(lista);
+    }
     
 }
