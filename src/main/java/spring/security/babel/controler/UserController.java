@@ -55,28 +55,28 @@ public class UserController {
     }
     
     @GetMapping("/listar")
-    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<List<User>> listarUsuarios() {
         var listaUsuarios = userService.listarUsuarios();
         return ResponseEntity.ok(listaUsuarios);
     }
     
     @GetMapping("/{userId}")
-    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<User> getUserById(@PathVariable("userId") String userId){
         var user = userService.getUserById(userId);
         return ResponseEntity.ok(user);
     }
     
     @DeleteMapping("/delete/{userId}")
-    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<Void> DeleteUserById(@PathVariable("userId") String userId){
         userService.deletarUsuario(userId);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/emprestimo")
-    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<Void> emprestarLivro(@AuthenticationPrincipal Jwt jwt, @RequestBody EmprestimoRequestDto emprestimoRequestDto) {
         String userId = jwt.getSubject();
         userService.associarPessoa_Livro_ById(userId, emprestimoRequestDto);
@@ -85,7 +85,7 @@ public class UserController {
     }
     
     @GetMapping("/emprestimo")
-    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<List<EmprestimoReturnDto>> verEmprestimoPeloUsuario(@AuthenticationPrincipal Jwt jwt) {
         var lista = userService.listarLivrosDoUsuario(jwt.getSubject());
         return ResponseEntity.ok(lista);

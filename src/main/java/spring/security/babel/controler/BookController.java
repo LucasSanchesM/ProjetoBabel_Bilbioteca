@@ -34,7 +34,7 @@ public class BookController {
 
 
     @PostMapping()
-    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<Void> criarLivro(@RequestBody CreateBookDto createBookDto) {
         bookService.criarLivro(createBookDto);
         
@@ -42,7 +42,7 @@ public class BookController {
     }
     
     @GetMapping("/list")
-    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<List<BookListItemDto>> listarLivros() {
         var lista = bookService.listarLivros();
         
@@ -50,7 +50,7 @@ public class BookController {
     }
 
     @GetMapping("/{bookId}")
-    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<GetBookResponseDto> getBookByIDd(@PathVariable("bookId") String bookId) {
         var book = bookService.verInfoLivro(bookId);
 
@@ -59,14 +59,14 @@ public class BookController {
     
 
     @DeleteMapping("/excluir/{bookId}")
-    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<Void> excluirLivro(@PathVariable("bookId") String bookId){
         bookService.deleteBook(bookId);
         return ResponseEntity.ok().build();
     }
 
     @PutMapping("editar/{bookId}")
-    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<Void> editarLivro(@PathVariable("bookId") String bookId, @RequestBody EditBookRequestDto edit) {
         bookService.editLivroById(bookId, edit);
         return ResponseEntity.ok().build();

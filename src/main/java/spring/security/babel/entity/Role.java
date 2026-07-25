@@ -68,7 +68,8 @@ public class Role {
 
     public enum Values{
         BASIC(0L),
-        ADMIN(1L);
+        ADMIN(1L),
+        SUPERVISOR(2L);
 
         long roleId;
 

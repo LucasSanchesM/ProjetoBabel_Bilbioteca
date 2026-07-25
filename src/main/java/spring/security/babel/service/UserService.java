@@ -132,6 +132,7 @@ public class UserService {
         emprestimo.setBook(book);
         emprestimo.setDataEmprestimo(Instant.now());
         emprestimo.setUser(user);
+        emprestimo.setDevolvido(false);
 
         emprestimoRepository.save(emprestimo);
     }

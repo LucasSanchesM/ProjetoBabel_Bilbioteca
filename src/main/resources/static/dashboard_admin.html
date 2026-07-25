@@ -43,15 +43,13 @@
                 </div>
 
                 <div class="sidebar">
-                    
                     <button id="btnGerenciarLivros" type="button" class="btn btn-sm btn-outline-secondary active mb-1">Gerenciar Livros <i class="bi bi-book me-2"></i></button>
                     <button id="btnGerenciarEmprestimos" type="button" class="btn btn-sm btn-outline-secondary mb-1">Gerenciar Emprestimos <i class="bi bi-box-seam"></i></button>
                     <button id="btnGerenciarUsuarios" type="button" class="btn btn-sm btn-outline-secondary mb-1">Gerenciar Usuarios <i class="bi bi-person"></i></button>
-                    
                 </div>
                 
                 <div class="main bg-light">
-                    <section id="gerenciarLivro">
+                    <section id="gerenciarLivros">
                         <div class="container mt-5">
 
                         <div class="card shadow border-0">
@@ -76,7 +74,7 @@
                                 </table>
                             </div>
                         </div>
-                        
+                    </section>
                         
                         <!--Modal para quando detecta que o token está expirado-->
                         <div class="modal fade" id="modal_tokenExpirado" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -258,14 +256,60 @@
 
                             </div>
                         </div>
+                    
+                    <section id="gerenciarUsuarios" class="d-none">
+                        <div class="container mt-5">
+                            <div class="card shadow border-0">
+                                <div class="card-body">
+                                    <button type="button" class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="">Adicionar Usuarios</button>
+
+                                <!--Tabela de exição de dados de cadastro de usuarios-->
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Nome</th>
+                                            <th>Email</th>
+                                            <th>Password</th>
+                                            <th>Emprestimos</th>
+                                            <th>Criado em</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="corpoTabelaUsuarios">
+                                        
+                                    </tbody>
+                                </table>
+                                </div>
+                            </div>
+                        </div>
                     </section>
 
                     <section id="gerenciarEmprestimos" class="d-none">
+                        <div class="container mt-5">
+                            <div class="card shadow border-0">
+                                <div class="card-body">
+                                    <button type="button" class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="">Adicionar Emprestimo</button>
+
+                                <!--Tabela de exição de dados de cadastro de emprestimos-->
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Pessoa</th>
+                                            <th>Livro</th>
+                                            <th>Data de Emprestimo</th>
+                                            <th>Devolvido</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="corpoTabelaEmprestimo">
+                                        
+                                    </tbody>
+                                </table>
+                                </div>
+                            </div>
+                        </div>
 
                     </section>
-
-                    <section id="gerenciarUsuarios" class="d-none"></section>
                 </div>
+
             </div>
         </body>
 
@@ -373,6 +417,50 @@
 
                     document.getElementById("corpoTabelaLivros").innerHTML += linhaHtml;
                 });
+
+
+                const usuarioList = await fetch("/user/listar", {
+                    method: "GET",
+                    headers:{
+                        "Authorization": "Bearer " + token
+                    }
+                });
+                if(lista.status != 200){
+                    const modalWarning = document.getElementById("modal_tokenExpirado");
+                    const instanciaModal = new bootstrap.Modal(modalWarning);
+                    instanciaModal.show();
+                    return;
+                }
+
+                const usuarios = await usuarioList.json();
+                console.log(usuarios);
+                
+                document.getElementById("corpoTabelaUsuarios").innerHTML = "";
+                usuarios.forEach(function(usuario){
+                    const criacaoConta = new Date(usuario.creationTimeStamp);
+                    const criacaoContaFormatada = new Intl.DateTimeFormat('pt-br',{
+                            dateStyle: "short"
+                        }
+                    ).format(criacaoConta);
+
+                    const linhaHtml2 = `
+                        <tr>
+                            <td>${usuario.nome}</td>
+                            <td>${usuario.email}</td>
+                            <td>${mascararSenhaUsuario(usuario.password)}</td>
+                            <td  class="text-center">${usuario.emprestimos.length}</td>
+                            <td>${criacaoContaFormatada}</td>
+                            <td class="w-auto border-0">
+                                <button type="button" class="btn btn-sm btn-warning btn-editar" data-id="${usuario.userId}"> <i class="bi bi-pencil-fill"></i> </button>
+                                <button type="button" class="btn btn-sm btn-danger btn-excluir" data-id="${usuario.userId}"> <i class="bi bi-trash"></i></button>
+                                <button type="button" class="btn btn-sm btn-secondary btn-ver-mais" data-id="${usuario.userId}"> <i class="bi bi-eye"></i></button>
+
+                            </td>
+                        </tr>
+                    `;
+
+                    document.getElementById("corpoTabelaUsuarios").innerHTML += linhaHtml2;
+                });
             }
 
             //Garantir que ao carregar a pagina a tabela seja atualizada
@@ -384,6 +472,10 @@
             document.getElementById("btnRelogar").addEventListener("click", function(){
                 window.location.href = "index.html?aba=login";
             });
+
+            function mascararSenhaUsuario(senha){
+                return "•".repeat(senha.length);
+            }
 
             //Logica que coloca funcionalidade nos botões de gerenciamento(Edição, exclusão e ver detalhes)
             document.getElementById("corpoTabelaLivros").addEventListener("click", async function(evento){
@@ -663,6 +755,40 @@
                 var toastElemento = document.getElementById("avisoEditSucess");
                 var toast = new bootstrap.Toast(toastElemento);
                 toast.show();
+            });
+            
+
+            //Responsavel por carregqr seção de gerenciar usuarios quando botão é pressionado
+            document.getElementById("btnGerenciarUsuarios").addEventListener("click", function(){
+                document.getElementById("btnGerenciarLivros").classList.remove("active");
+                document.getElementById("btnGerenciarEmprestimos").classList.remove("active");
+                document.getElementById("btnGerenciarUsuarios").classList.add("active");
+
+                document.getElementById("gerenciarLivros").classList.add("d-none");
+                document.getElementById("gerenciarEmprestimos").classList.add("d-none");
+                document.getElementById("gerenciarUsuarios").classList.remove("d-none");
+            });
+
+            //Responsavel por carregqr seção de gerenciar livros quando botão é pressionado
+            document.getElementById("btnGerenciarLivros").addEventListener("click", function(){
+                document.getElementById("btnGerenciarUsuarios").classList.remove("active");
+                document.getElementById("btnGerenciarEmprestimos").classList.remove("active");
+                document.getElementById("btnGerenciarLivros").classList.add("active");
+
+                document.getElementById("gerenciarUsuarios").classList.add("d-none");
+                document.getElementById("gerenciarEmprestimos").classList.add("d-none");
+                document.getElementById("gerenciarLivros").classList.remove("d-none");
+            });
+
+             //Responsavel por carregqr seção de gerenciar emprestimo quando botão é pressionado
+            document.getElementById("btnGerenciarEmprestimos").addEventListener("click", function(){
+                document.getElementById("btnGerenciarLivros").classList.remove("active");
+                document.getElementById("btnGerenciarUsuarios").classList.remove("active");
+                document.getElementById("btnGerenciarEmprestimos").classList.add("active");
+
+                document.getElementById("gerenciarLivros").classList.add("d-none");
+                document.getElementById("gerenciarUsuarios").classList.add("d-none");
+                document.getElementById("gerenciarEmprestimos").classList.remove("d-none");
             });
             
         </script>

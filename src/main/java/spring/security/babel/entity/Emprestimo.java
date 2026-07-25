@@ -28,18 +28,28 @@ public class Emprestimo {
     @JoinColumn(name="book_id")
     private Book book;
 
+    @Column(name="status_devolvido")
+    private boolean devolvido;
+
     @Column(name= "data_emprestimo")
     private Instant dataEmprestimo;
 
+    @Column(name="data_devolucao")
+    private Instant dataDevolucao;
+    
     public Emprestimo() {
     }
-
-    public Emprestimo(UUID emprestimoId, User user, Book book, Instant dataEmprestimo) {
+    
+    public Emprestimo(UUID emprestimoId, User user, Book book, boolean devolvido, Instant dataEmprestimo,
+            Instant dataDevolucao) {
         this.emprestimoId = emprestimoId;
         this.user = user;
         this.book = book;
+        this.devolvido = devolvido;
         this.dataEmprestimo = dataEmprestimo;
+        this.dataDevolucao = dataDevolucao;
     }
+    
 
     public UUID getEmprestimoId() {
         return emprestimoId;
@@ -71,6 +81,22 @@ public class Emprestimo {
 
     public void setDataEmprestimo(Instant dataEmprestimo) {
         this.dataEmprestimo = dataEmprestimo;
+    }
+
+    public boolean isDevolvido() {
+        return devolvido;
+    }
+
+    public void setDevolvido(boolean devolvido) {
+        this.devolvido = devolvido;
+    }
+
+    public Instant getDataDevolucao() {
+        return dataDevolucao;
+    }
+
+    public void setDataDevolucao(Instant dataDevolucao) {
+        this.dataDevolucao = dataDevolucao;
     }
 
     

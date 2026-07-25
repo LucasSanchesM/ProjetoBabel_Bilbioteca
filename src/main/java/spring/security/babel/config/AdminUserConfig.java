@@ -1,5 +1,6 @@
 package spring.security.babel.config;
 
+import java.time.Instant;
 import java.util.Set;
 
 import org.springframework.boot.CommandLineRunner;
@@ -30,18 +31,19 @@ public class AdminUserConfig implements CommandLineRunner{
 
     @Override
     public void run(String... args) throws Exception {
-        var roleAdmin = roleRepository.findByNome(Role.Values.ADMIN.name());
-        var userAdmin = userRepository.findByEmail("Admin@teste.com");
+        var roleAdmin = roleRepository.findByNome(Role.Values.SUPERVISOR.name());
+        var userAdmin = userRepository.findByEmail("supervisor@teste.com");
         userAdmin.ifPresentOrElse(
             
             user -> {
-                    System.out.println("Usuario admin ja cadastrado");
+                    System.out.println("Usuario supervisor ja cadastrado");
                 },
             () -> { var user = new User();
-                    user.setEmail("Admin@teste.com");
-                    user.setNome("Admin");
+                    user.setEmail("supervisor@teste.com");
+                    user.setNome("supervisor");
                     user.setPassword(passwordEncoder.encode("1234"));
                     user.setRoles(Set.of(roleAdmin));
+                    user.setCreationTimeStamp(Instant.now());
                     userRepository.save(user);
                 }
         );

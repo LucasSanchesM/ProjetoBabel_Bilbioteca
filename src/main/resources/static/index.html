@@ -161,7 +161,7 @@
                                     const dadosResposta = await response.json();
                                     localStorage.setItem("token", dadosResposta.token);
                                     const token = decodificarToken(dadosResposta.token);
-                                    if(token.scope == "ADMIN"){
+                                    if(token.scope == "ADMIN" || token.scope =="SUPERVISOR"){
                                         window.location.href = "dashboard_admin.html";
                                     }
                                     else{
