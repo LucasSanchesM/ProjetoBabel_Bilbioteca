@@ -114,7 +114,7 @@
                             </div>
                         </div >
 
-                        <!--Modal de edição de dados-->
+                        <!--Modal de edição de dados de livro-->
                         <div class="modal fade" id="modal_editBooks">
                             <div class="modal-dialog modal-lg">
                                 <div class="modal-content">
@@ -183,7 +183,7 @@
                             </div>
                         </div >
 
-                        <!--Toast de aviso de edição bem sucedida-->
+                        <!--Toast de aviso de edição de livro bem sucedida-->
                         <div class="toast-container text-success position-fixed top-0 start-0 p-3">
                             <div id="avisoEditSucess" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
                                 <div class="toast-header">
@@ -200,7 +200,7 @@
                         </div>
 
 
-                        <!--Modal de confimação de exclusão-->
+                        <!--Modal de confimação de exclusão de livro-->
                         <div class="modal fade" id="modalExclusao" data-bs-backdrop="static">
                             <div class="modal-dialog">
                                 <div class="modal-content">
@@ -219,7 +219,7 @@
                             </div>
                         </div>
                         
-                        <!--Modal de ver detalhes-->
+                        <!--Modal de ver detalhes de livro-->
                         <div class="modal fade" id="modalDetalhesBook">
                             <div class="modal-dialog">
                                 <div class="modal-content">
@@ -235,7 +235,59 @@
                             </div>
                         </div>
 
+                        <!--Modal de adicionar usuario (como administrado é possivel criar outros administradores)-->
+                        <div class="modal fade" id="modalAddUsuario">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <div class="modal-title fs-5">Adicionar Usuario</div>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form id="dadosCadastroUsuario">
+                                            <div class="mb-3">
+                                                <label for="nome" class="col-form-label">Nome</label>
+                                                <input placeholder="digiteUmNomeAqui" type="text" class="form-control" id="nome" required>
 
+                                                <label for="email" class="col-form-label">Email</label>
+                                                <input placeholder="exemplo@email.com" type="text" class="form-control" id="email" required>
+
+                                                <label for="senha" class="col-form-label">Senha</label>
+                                                <input placeholder="342542645" type="password" class="form-control" id="senha" required>
+
+                                                <label for="cargos" class="col-form-label">Cargos</label>
+                                                <select class="form-select" id="cargos">
+                                                    <!--Aqui seria interessante a lista ser exibida com base em uma consulta ao back, vale testar depois-->
+                                                    <option selected>Selecione o cargo aqui</option>
+                                                    <option value="1">Administrador</option>
+                                                    <option value="2">Leitor    </option>
+                                                </select>
+                                                <div id="mensagemSucessoAddUsuario" class="alert alert-success mt-2 d-none" role="alert">Cadastro realizado com sucesso</div>
+                                                <div id="mensagemFalhaAddUsuario" class="alert alert-danger d-none" role="alert">Não foi possivel realizar o cadastro</div>
+
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--Modal de ver detalhes de livro-->
+                        <div class="modal fade" id="modalDetalhesUsuario">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <div class="modal-title" fs-5>Detalhes do Usuario</div>
+                                    </div>
+                                    <div class="modal-body" id="corpoDetalhesUsuario"></div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="btnDetalhesUsuario">Fechar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     <!--Seção para gerenciar Livros-->
                     <section id="gerenciarLivros">
                         <div class="container mt-5">
@@ -270,7 +322,7 @@
                         <div class="container mt-5">
                             <div class="card shadow border-0">
                                 <div class="card-body">
-                                    <button type="button" class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="">Adicionar Usuarios</button>
+                                    <button type="button" class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="#modalAddUsuario">Adicionar Usuarios</button>
 
                                 <!--Tabela de exição de dados de cadastro de usuarios-->
                                 <table class="table table-striped">
@@ -460,7 +512,7 @@
                         <tr>
                             <td>${usuario.nome}</td>
                             <td>${usuario.email}</td>
-                            <td>${mascararSenhaUsuario(usuario.password)}</td>
+                            <td>••••••••••••••</td>
                             <td  class="text-center">${usuario.emprestimoReturnDtos.length}</td>
                             <td>${criacaoContaFormatada}</td>
                             <td class="w-auto border-0">
@@ -538,9 +590,6 @@
                 window.location.href = "index.html?aba=login";
             });
 
-            function mascararSenhaUsuario(senha){
-                return "•".repeat(senha.length);
-            }
 
             //Logica que coloca funcionalidade nos botões de gerenciamento(Edição, exclusão e ver detalhes) de livros
             document.getElementById("corpoTabelaLivros").addEventListener("click", async function(evento){
@@ -823,7 +872,7 @@
             });
             
 
-            //Responsavel por carregqr seção de gerenciar usuarios quando botão é pressionado
+            //Responsavel por carregar seção de gerenciar usuarios quando botão é pressionado
             document.getElementById("btnGerenciarUsuarios").addEventListener("click", function(){
                 document.getElementById("btnGerenciarLivros").classList.remove("active");
                 document.getElementById("btnGerenciarEmprestimos").classList.remove("active");
@@ -856,5 +905,68 @@
                 document.getElementById("gerenciarEmprestimos").classList.remove("d-none");
             });
             
+            document.getElementById("corpoTabelaUsuarios").addEventListener("click", async function(evento){
+                const btnDetalhes = evento.target.closest(".btn-ver-mais");
+
+                if(btnDetalhes){
+                    const response = await fetch(`/user/${btnDetalhes.dataset.id}`, {
+                        method: "GET",
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        }
+                    });
+                    if(response.status != 200){
+                        console.log("ERRO");
+                        return;
+                    }
+
+                    const usuario = await response.json();
+                    const registroSistema = new Date(usuario.creationTimeStamp);
+                    const registroSistemaFormatado = new Intl.DateTimeFormat('pt-BR', {
+                    dateStyle: 'short',
+                    timeStyle: 'short'
+                    }).format(registroSistema);
+
+                    const roles = usuario.roles.map(r => r.nome.charAt(0).toUpperCase() + r.nome.slice(1).toLowerCase()).join(", ");
+                    const linhahtml = `
+                                        <ul class= "list-group list-group-flush">
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-file-earmark-person me-3"></i><strong>Nome: </strong>${usuario.nome}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-envelope me-3"></i><strong>Email: </strong>${usuario.email}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-lock me-3"></i><strong>Senha: </strong>••••••••••••••
+                                            </li>
+                                            
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-book me-3"></i><strong>Empréstimos Ativos: </strong>${usuario.emprestimoReturnDtos.length}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-award me-3"></i><strong>Cargos: </strong>${roles}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-clock-history me-3"></i><strong>Registro no Sistema: </strong>${registroSistemaFormatado}
+                                            </li>
+
+                                            
+                                        </ul>
+                    `
+
+                    document.getElementById("corpoDetalhesUsuario").innerHTML = linhahtml;
+                    
+                    const modalDetalhes = document.getElementById("modalDetalhesUsuario");
+                    const instanciaModal = new bootstrap.Modal(modalDetalhes);
+                    instanciaModal.show();
+                }
+
+            });
+
         </script>
     </html>

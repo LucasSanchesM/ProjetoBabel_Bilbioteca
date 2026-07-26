@@ -2,7 +2,6 @@ package spring.security.babel.controler;
 
 import java.util.List;
 
-import org.apache.catalina.connector.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,9 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import spring.security.babel.controler.dtos.BookResponseDto;
 import spring.security.babel.controler.dtos.CreateBookDto;
 import spring.security.babel.controler.dtos.EditBookRequestDto;
-import spring.security.babel.controler.dtos.BookResponseDto;
 import spring.security.babel.entity.BookListItemDto;
 import spring.security.babel.service.BookService;
 
@@ -55,7 +54,7 @@ public class BookController {
     public ResponseEntity<BookResponseDto> getBookByIDd(@PathVariable("bookId") String bookId) {
         var book = bookService.verInfoLivro(bookId);
 
-        return ResponseEntity.ok().body(book);
+        return ResponseEntity.ok(book);
     }
     
 

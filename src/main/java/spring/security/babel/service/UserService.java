@@ -20,6 +20,7 @@ import spring.security.babel.controler.dtos.EmprestimosByUserIdDto;
 import spring.security.babel.controler.dtos.EmprestimosItemListDto;
 import spring.security.babel.controler.dtos.LoginRequestDto;
 import spring.security.babel.controler.dtos.LoginResponseDto;
+import spring.security.babel.controler.dtos.RoleReturnDto;
 import spring.security.babel.controler.dtos.UserResponseDto;
 import spring.security.babel.entity.Emprestimo;
 import spring.security.babel.entity.Role;
@@ -73,10 +74,26 @@ public class UserService {
         userRepository.save(user);
     }
 
-    public User getUserById(String userId) {
+    public UserResponseDto getUserById(String userId) {
         var user = userRepository.findById(UUID.fromString(userId))
                 .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND)));
-        return user;
+
+        List<EmprestimosByUserIdDto> listaEmprestimos = user.getEmprestimos().stream()
+                                                            .map(emprestimo -> (new EmprestimosByUserIdDto(emprestimo.getBook().getBookId().toString(),
+                                                                                                            emprestimo.getBook().getTitulo(),
+                                                                                                            emprestimo.getBook().getAutor(),
+                                                                                                            emprestimo.getBook().getAnoPubli(),
+                                                                                                            emprestimo.getDataEmprestimo()))).toList();
+
+        return new UserResponseDto(
+                                    user.getUserId().toString(),
+                                    user.getNome(),
+                                    user.getEmail(),
+                                    user.getPassword(),
+                                    listaEmprestimos,
+                                    user.getRoles().stream().map(role -> new RoleReturnDto(role.getNome())).toList(),
+                                    user.getCreationTimeStamp()
+        );
     }
 
     public LoginResponseDto logar(LoginRequestDto logarUserDto) {
@@ -110,12 +127,14 @@ public class UserService {
     }
 
     public List<UserResponseDto> listarUsuarios() {
+
         return userRepository.findAll().stream()
                                 .map(user -> (new UserResponseDto(user.getUserId().toString(),
                                                                         user.getNome(),
                                                                         user.getEmail(),
                                                                         user.getPassword(),
                                                                         listarLivrosDoUsuario(user.getUserId().toString()),
+                                                                        user.getRoles().stream().map(role -> new RoleReturnDto(role.getNome())).toList(),
                                                                         user.getCreationTimeStamp()))).toList();
     }
 

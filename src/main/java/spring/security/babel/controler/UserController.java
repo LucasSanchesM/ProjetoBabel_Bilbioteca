@@ -15,13 +15,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletResponse;
-import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.CreateEmprestimoDto;
+import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.EmprestimosByUserIdDto;
-import spring.security.babel.controler.dtos.UserResponseDto;
 import spring.security.babel.controler.dtos.EmprestimosItemListDto;
 import spring.security.babel.controler.dtos.LoginRequestDto;
 import spring.security.babel.controler.dtos.LoginResponseDto;
+import spring.security.babel.controler.dtos.UserResponseDto;
 import spring.security.babel.entity.User;
 import spring.security.babel.service.UserService;
 
@@ -65,8 +65,8 @@ public class UserController {
     }
     
     @GetMapping("/{userId}")
-    @PreAuthorize("hasAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
-    public ResponseEntity<User> getUserById(@PathVariable("userId") String userId){
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
+    public ResponseEntity<UserResponseDto> getUserById(@PathVariable("userId") String userId){
         var user = userService.getUserById(userId);
         return ResponseEntity.ok(user);
     }
