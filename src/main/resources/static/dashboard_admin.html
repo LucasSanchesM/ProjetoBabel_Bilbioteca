@@ -259,15 +259,16 @@
                                                     <!--Aqui seria interessante a lista ser exibida com base em uma consulta ao back, vale testar depois-->
                                                     <option selected>Selecione o cargo aqui</option>
                                                     <option value="1">Administrador</option>
-                                                    <option value="2">Leitor    </option>
+                                                    <option value="2">Leitor</option>
                                                 </select>
                                                 <div id="mensagemSucessoAddUsuario" class="alert alert-success mt-2 d-none" role="alert">Cadastro realizado com sucesso</div>
-                                                <div id="mensagemFalhaAddUsuario" class="alert alert-danger d-none" role="alert">Não foi possivel realizar o cadastro</div>
+                                                <div id="mensagemFalhaAddUsuario" class="alert alert-danger d-none mt-2" role="alert">Não foi possivel realizar o cadastro</div>
 
                                             </div>
                                         </form>
                                     </div>
                                     <div class="modal-footer">
+                                        <button id="btnCadastrarUsuario" class="btn btn-primary" type="button">Cadastrar</button>
                                         <button class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
                                     </div>
                                 </div>
@@ -507,13 +508,13 @@
                             dateStyle: "short"
                         }
                     ).format(criacaoConta);
-
+                    
                     const linhaHtml2 = `
                         <tr>
                             <td>${usuario.nome}</td>
                             <td>${usuario.email}</td>
                             <td>••••••••••••••</td>
-                            <td  class="text-center">${usuario.emprestimoReturnDtos.length}</td>
+                            <td  class="text-center">${usuario.dadosEmprestimos.total}</td>
                             <td>${criacaoContaFormatada}</td>
                             <td class="w-auto border-0">
                                 <button type="button" class="btn btn-sm btn-warning btn-editar" data-id="${usuario.userId}"> <i class="bi bi-pencil-fill"></i> </button>
@@ -655,7 +656,7 @@
                     
                 }
                 
-                //Logica para botão de detalhes, ele pega o id armazenado no botão e envia uma requisição no id para pegar informações
+                //Logica para botão de detalhes, ele pega o id do livro armazenado no botão e envia uma requisição no id para pegar informações
                 else if(botaoDetalhes){
                     const livroInfo = await fetch(`/books/${botaoDetalhes.dataset.id}`, {
                         method: "GET",
@@ -715,7 +716,7 @@
                                             </li>
 
                                             <li class= "list-group-item">
-                                                <i class="bi bi-people me-3"></i><strong>Empréstimos Ativos: </strong>${livro.emprestantes.length}
+                                                <i class="bi bi-people me-3"></i><strong>Empréstimos Totais: </strong>${livro.emprestantes.length}
                                             </li>
                                             
                                         </ul>
@@ -905,6 +906,7 @@
                 document.getElementById("gerenciarEmprestimos").classList.remove("d-none");
             });
             
+            //Responsavel por exibir dados detalhados de usuario
             document.getElementById("corpoTabelaUsuarios").addEventListener("click", async function(evento){
                 const btnDetalhes = evento.target.closest(".btn-ver-mais");
 
@@ -944,7 +946,11 @@
                                             
 
                                             <li class= "list-group-item">
-                                                <i class="bi bi-book me-3"></i><strong>Empréstimos Ativos: </strong>${usuario.emprestimoReturnDtos.length}
+                                                <i class="bi bi-book me-3"></i><strong>Empréstimos Totais: </strong>${usuario.dadosEmprestimos.total}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-bookmark me-3"></i><strong>Empréstimos Ativos: </strong>${usuario.dadosEmprestimos.ativos}
                                             </li>
 
                                             <li class= "list-group-item">
@@ -968,5 +974,54 @@
 
             });
 
+
+            document.getElementById("btnCadastrarUsuario").addEventListener("click", async function(){
+                const nome = document.getElementById("nome").value.trim();
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("senha").value.trim();
+                const dadosDeCadastro = {
+                        nome: nome,
+                        email: email,
+                        password: password
+                    }
+                
+                const selecaoDeCargo = document.getElementById("cargos");
+                const cargo = selecaoDeCargo.options[selecaoDeCargo.selectedIndex].text;
+                console.log(dadosDeCadastro);
+                if(cargo == "Administrador"){
+                    
+
+                    const response = await fetch("user/cadastro/adm", {
+                        method: "POST",
+                        headers: {
+                            "Authorization": "Bearer " + token,
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(dadosDeCadastro)
+                    });
+
+                    if(response.status == 401){
+                        const message = await response.json();
+                        console.log("Erro: " + message);
+                    }
+                    else if(response.status == 422){
+
+                        const message = await response.json();
+                        console.log("Erro: " + message);
+                    }
+                    else if(response.status == 403){
+                        const falhaMensagem = document.getElementById("mensagemFalhaAddUsuario");
+                        falhaMensagem.textContent = 'Erro: sem permissão para criação com este cargo';
+                        falhaMensagem.classList.remove("d-none");
+                    }
+                    else if(response.status == 200){
+                        document.getElementById("mensagemSucessoAddUsuario").classList.remove("d-none");
+                        pegarLista();
+                    }
+                }
+                else{
+                    console.log("kofnsofn")
+                }
+            });
         </script>
     </html>

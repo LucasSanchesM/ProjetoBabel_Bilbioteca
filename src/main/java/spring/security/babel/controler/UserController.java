@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletResponse;
+import spring.security.babel.controler.dtos.CreateAdmDto;
 import spring.security.babel.controler.dtos.CreateEmprestimoDto;
 import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.EmprestimosByUserIdDto;
@@ -22,7 +23,6 @@ import spring.security.babel.controler.dtos.EmprestimosItemListDto;
 import spring.security.babel.controler.dtos.LoginRequestDto;
 import spring.security.babel.controler.dtos.LoginResponseDto;
 import spring.security.babel.controler.dtos.UserResponseDto;
-import spring.security.babel.entity.User;
 import spring.security.babel.service.UserService;
 
 
@@ -57,6 +57,15 @@ public class UserController {
         return ResponseEntity.ok(token);
     }
     
+    @PostMapping("/cadastro/adm")
+    @PreAuthorize("hasAuthority('SCOPE_SUPERVISOR')")
+    public ResponseEntity<Void> criarAdmin(@RequestBody CreateAdmDto createAdmDto) {
+        userService.registrarAdmin(createAdmDto);
+
+        return ResponseEntity.ok().build();
+    }
+    
+
     @GetMapping("/listar")
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<List<UserResponseDto>> listarUsuarios() {

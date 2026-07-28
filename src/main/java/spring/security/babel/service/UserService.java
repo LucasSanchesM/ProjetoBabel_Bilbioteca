@@ -14,8 +14,10 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import spring.security.babel.controler.dtos.CreateAdmDto;
 import spring.security.babel.controler.dtos.CreateEmprestimoDto;
 import spring.security.babel.controler.dtos.CreateUserDto;
+import spring.security.babel.controler.dtos.DadosGeraisDeEmprestimoDto;
 import spring.security.babel.controler.dtos.EmprestimosByUserIdDto;
 import spring.security.babel.controler.dtos.EmprestimosItemListDto;
 import spring.security.babel.controler.dtos.LoginRequestDto;
@@ -40,6 +42,8 @@ public class UserService {
     private final RoleRepository roleRepository;
     private final BookRepository bookRepository;
     private final EmprestimoRepository emprestimoRepository;
+
+    
 
     
 
@@ -83,14 +87,16 @@ public class UserService {
                                                                                                             emprestimo.getBook().getTitulo(),
                                                                                                             emprestimo.getBook().getAutor(),
                                                                                                             emprestimo.getBook().getAnoPubli(),
-                                                                                                            emprestimo.getDataEmprestimo()))).toList();
+                                                                                                            emprestimo.getDataEmprestimo(),
+                                                                                                            emprestimo.isDevolvido(),
+                                                                                                            emprestimo.getDataDevolucao()))).toList();
 
         return new UserResponseDto(
                                     user.getUserId().toString(),
                                     user.getNome(),
                                     user.getEmail(),
                                     user.getPassword(),
-                                    listaEmprestimos,
+                                    getDadosGeraisEmprestimos(user),
                                     user.getRoles().stream().map(role -> new RoleReturnDto(role.getNome())).toList(),
                                     user.getCreationTimeStamp()
         );
@@ -133,7 +139,7 @@ public class UserService {
                                                                         user.getNome(),
                                                                         user.getEmail(),
                                                                         user.getPassword(),
-                                                                        listarLivrosDoUsuario(user.getUserId().toString()),
+                                                                        getDadosGeraisEmprestimos(user),
                                                                         user.getRoles().stream().map(role -> new RoleReturnDto(role.getNome())).toList(),
                                                                         user.getCreationTimeStamp()))).toList();
     }
@@ -174,8 +180,18 @@ public class UserService {
                                                                                                     emprestimo.getBook().getTitulo(),
                                                                                                     emprestimo.getBook().getAutor(),
                                                                                                     emprestimo.getBook().getAnoPubli(),
-                                                                                                    emprestimo.getDataEmprestimo()))).collect(Collectors.toList());
+                                                                                                    emprestimo.getDataEmprestimo(),
+                                                                                                    emprestimo.isDevolvido(),
+                                                                                                    emprestimo.getDataDevolucao()))).collect(Collectors.toList());
         return listaLivros;
+    }
+
+    private DadosGeraisDeEmprestimoDto getDadosGeraisEmprestimos(User user){
+        Integer total = user.getEmprestimos().size();
+        Integer devolvidos =  (int) user.getEmprestimos().stream().filter(em -> em.isDevolvido()).count();
+        var ativos = total - devolvidos;
+
+        return new DadosGeraisDeEmprestimoDto(total, devolvidos, ativos);
     }
 
     public List<EmprestimosItemListDto> listarTodosEmprestimos(){
@@ -189,4 +205,26 @@ public class UserService {
                                                                     dado.getEmprestimoId().toString())))
                                                                 .toList();
     }
+
+    public void registrarAdmin(CreateAdmDto createAdmDto){
+        var emailExist = userRepository.existsByEmail(createAdmDto.email());
+        
+        if(createAdmDto.nome() == null || createAdmDto.nome().isBlank()
+        || createAdmDto.email() == null || createAdmDto.email().isBlank()
+        || createAdmDto.password() == null || createAdmDto.password().isBlank()){
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Todos os campos precisam estar preenchidos");
+        }
+        
+        User user = new User();
+        user.setNome(createAdmDto.nome());
+        user.setEmail(createAdmDto.email());
+        user.setPassword(passwordEncoder.encode(createAdmDto.password()));
+        var role = roleRepository.findByNome(Values.ADMIN.name());
+        user.setRoles(Set.of(role));
+        user.setCreationTimeStamp(Instant.now());
+
+        userRepository.save(user);
+    }
+
+
 }
