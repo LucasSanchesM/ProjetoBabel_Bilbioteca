@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -18,6 +19,7 @@ import spring.security.babel.controler.dtos.CreateAdmDto;
 import spring.security.babel.controler.dtos.CreateEmprestimoDto;
 import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.DadosGeraisDeEmprestimoDto;
+import spring.security.babel.controler.dtos.EmprestimoAllInfoDto;
 import spring.security.babel.controler.dtos.EmprestimosByUserIdDto;
 import spring.security.babel.controler.dtos.EmprestimosItemListDto;
 import spring.security.babel.controler.dtos.LoginRequestDto;
@@ -89,7 +91,8 @@ public class UserService {
                                                                                                             emprestimo.getBook().getAnoPubli(),
                                                                                                             emprestimo.getDataEmprestimo(),
                                                                                                             emprestimo.isDevolvido(),
-                                                                                                            emprestimo.getDataDevolucao()))).toList();
+                                                                                                            emprestimo.getDataDevolucao(),
+                                                                                                            emprestimo.getEmprestimoId().toString()))).toList();
 
         return new UserResponseDto(
                                     user.getUserId().toString(),
@@ -182,7 +185,8 @@ public class UserService {
                                                                                                     emprestimo.getBook().getAnoPubli(),
                                                                                                     emprestimo.getDataEmprestimo(),
                                                                                                     emprestimo.isDevolvido(),
-                                                                                                    emprestimo.getDataDevolucao()))).collect(Collectors.toList());
+                                                                                                    emprestimo.getDataDevolucao(),
+                                                                                                    emprestimo.getEmprestimoId().toString()))).collect(Collectors.toList());
         return listaLivros;
     }
 
@@ -226,5 +230,20 @@ public class UserService {
         userRepository.save(user);
     }
 
+    public EmprestimoAllInfoDto verUnicoEmprestimo(String emprestimoId){
+        var emprestimo = emprestimoRepository.findById(UUID.fromString(emprestimoId))
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        return new EmprestimoAllInfoDto(emprestimo.getUser().getNome(),
+                                        emprestimo.getUser().getEmail(),
+                                        emprestimo.getUser().getUserId().toString(),
+                                        emprestimo.getBook().getTitulo(),
+                                        emprestimo.getBook().getIsbn(),
+                                        emprestimo.getBook().getBookId().toString(),
+                                        emprestimo.isDevolvido(),
+                                        emprestimo.getDataEmprestimo(),
+                                        emprestimo.getDataDevolucao(),
+                                        emprestimo.getEmprestimoId().toString());
+    }
 
 }

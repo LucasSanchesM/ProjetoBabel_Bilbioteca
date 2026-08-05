@@ -974,7 +974,7 @@
 
             });
 
-
+            //responsavel po cadastrar usuario novo
             document.getElementById("btnCadastrarUsuario").addEventListener("click", async function(){
                 const nome = document.getElementById("nome").value.trim();
                 const email = document.getElementById("email").value.trim();
@@ -1020,8 +1020,104 @@
                     }
                 }
                 else{
-                    console.log("kofnsofn")
+                    const response = await fetch("/user/cadastro", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(dadosDeCadastro)
+                    });
+                    if(response.status == 422){
+
+                            const message = await response.json();
+                            console.log("Erro: " + message);
+                        }
+                    else if(response.status == 200){
+                        document.getElementById("mensagemSucessoAddUsuario").classList.remove("d-none");
+                        pegarLista();
+                    }
                 }
             });
+        
+            document.getElementById("corpoTabelaEmprestimos").addEventListener("click", async function(evento){
+                const btnDetalhes = evento.target.closest(".btn-ver-mais");
+
+                if(btnDetalhes){
+                    const emprestimoInfo = await fetch(`/user/emprestimo/${btnDetalhes.dataset.id}`, {
+                        method: "GET",
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        },
+                    });
+
+                    if(emprestimoInfo.status != 200){
+                        console.log("ERRO");
+                        return;
+                    }
+                    
+                    const emprestimo = await emprestimoInfo.json();
+                    console.log(emprestimo);
+                    const dataEmprestimo = new Date(emprestimo.dataEmprestimo);
+                    const dataEmprestimoFormatada = new Intl.DateTimeFormat('pt-br',{
+                            dateStyle: "short",
+                            timeStyle: 'short'
+                        }
+                    ).format(dataEmprestimo);
+                    
+                    let registroDevolucaoFormatado;
+
+                    if(emprestimo.devolvido == true){
+                        const registroDevolucao = new Date(livro.creationTimeStamp);
+
+                        registroDevolucaoFormatado = new Intl.DateTimeFormat('pt-BR', {
+                        dateStyle: 'short',
+                        timeStyle: 'short'
+                        }).format(registroDevolucao);
+                    }
+                    else{
+                        registroDevolucaoFormatado = "Não Devolvido"
+                    }
+                    const linhahtml = `
+                                        <ul class= "list-group list-group-flush">
+
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <i class="bi bi-upc-scan me-3"></i><strong>ISBN: </strong>${emprestimo.isbn}
+                                                </div>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" data-id="${emprestimo.livroId}">
+                                                    <i class="bi bi-question"></i>
+                                                </button>
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-journal-bookmark me-3"></i><strong>Titulo do Livro: </strong>${emprestimo.livro}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-person me-3"></i><strong>Nome do Emprestante: </strong>${emprestimo.pessoa}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-envelope me-3"></i><strong>Email do Emprestante: </strong>${emprestimo.email}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-calendar-event me-3"></i><strong>Data de Emprestimo: </strong>${dataEmprestimoFormatada}
+                                            </li>
+
+                                            <li class= "list-group-item">
+                                                <i class="bi bi-clock-history me-3"></i><strong>Devolução: </strong>${registroDevolucaoFormatado}
+                                            </li>
+                                            
+                                        </ul>
+                    `
+
+                    document.getElementById("corpoDetalhesBook").innerHTML = linhahtml;
+                    const modalDetalhes = document.getElementById("modalDetalhesBook");
+                    const instanciaModal = new bootstrap.Modal(modalDetalhes);
+                    instanciaModal.show();
+
+                }
+            })
         </script>
     </html>

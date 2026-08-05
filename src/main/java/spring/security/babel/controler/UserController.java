@@ -18,6 +18,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import spring.security.babel.controler.dtos.CreateAdmDto;
 import spring.security.babel.controler.dtos.CreateEmprestimoDto;
 import spring.security.babel.controler.dtos.CreateUserDto;
+import spring.security.babel.controler.dtos.EmprestimoAllInfoDto;
 import spring.security.babel.controler.dtos.EmprestimosByUserIdDto;
 import spring.security.babel.controler.dtos.EmprestimosItemListDto;
 import spring.security.babel.controler.dtos.LoginRequestDto;
@@ -110,4 +111,10 @@ public class UserController {
         return ResponseEntity.ok(lista);
     }
     
+    @GetMapping("/emprestimo/{emprestimoId}")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
+    public ResponseEntity<EmprestimoAllInfoDto> verEmprestimoUnico(@PathVariable ("emprestimoId") String emprestimoId) {
+        var emprestimo = userService.verUnicoEmprestimo(emprestimoId);
+        return ResponseEntity.ok(emprestimo);
+    }
 }
