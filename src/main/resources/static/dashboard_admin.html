@@ -196,7 +196,21 @@
                                     Edição Realizada com sucesso
                                 </div>
                             </div>
+                        </div>
 
+                        <!--Toast de avis de emprestimo registrado-->
+                        <div class="toast-container text-success position-fixed top-0 start-0 p-3">
+                            <div id="avisoEmprestimoSucess" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                                <div class="toast-header">
+                                    <i class="bi bi-check-circle-fill me-2"></i>
+                                    <strong class="me-auto text-success">Babel</strong>
+                                    <small>Registro</small>
+                                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                                </div>
+                                <div class="toast-body">
+                                    Emprestimo Realizada com sucesso
+                                </div>
+                            </div>
                         </div>
 
 
@@ -295,17 +309,27 @@
                             <div class="modal-dialog">
                                 <div class="modal-content">
                                     <div class="modal-header">
-                                        <div class="modal-title" fs-5>Adicionar Empréstimo</div>
+                                        <div class="modal-title fs-5">Adicionar Empréstimo</div>
                                     </div>
                                     <div class="modal-body">
                                         <form id="dadosDeCadastroEmprestimo">
-                                            <div class="mb-3">
+                                            <div>
                                                 <label for="emprestantes" class="form-label">Emprestante</label>
-                                                <select id="emprestantes" class="form-select" aria-label="selectDeUsuario">
-                                                    <option selected>Escolha quem</option>
+                                                <select id="emprestantes" class="form-select mb-2" aria-label="selectDeUsuario" required>
                                                 </select>
+
+                                                <label for="livros" class="form-label">Livro</label>
+                                                <select id="livros" class="form-select" aria-label="selectedDeLivro" required>
+                                                    <option selected>Escolha a obra</option>
+                                                </select>
+                                                
                                             </div>
                                         </form>
+                                    </div>
+
+                                    <div class="modal-footer" >
+                                        <button class="btn btn-outline-secondary" data-bs-dismiss="modal" id="fecharModalEmprestimo">Fechar</button>
+                                        <button class="btn btn-primary" id="btnEnviarEmprestimo">Emprestar</button>
                                     </div>
                                 </div>
                             </div>
@@ -1147,23 +1171,76 @@
                 }
             });
 
+            //Abre modal com form para registrar emprestimo
             document.getElementById("btnAddEmprestimo").addEventListener("click", async function(){
-                const response = await fetch("/user/listar", {
-                    method: "GEt",
+                const response1 = await fetch("/user/listar", {
+                    method: "GET",
                     headers: {
                         "Authorization": "Bearer " + token
                     }
                 });
-                const info = await response.json();
-                let linhaHtml
-                info.forEach((usuario) =>{
+
+                const response2 = await fetch("/books/list", {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+
+                const info1 = await response1.json();
+                let linhaHtml = `<option selected>Escolha quem</option>`
+
+                info1.forEach((usuario) =>{
 
                     linhaHtml += `
                         <option id="${usuario.userId}" >${usuario.nome}</option>
                     ` 
                 });
-
                 document.getElementById("emprestantes").innerHTML = linhaHtml;
+
+                const info2 = await response2.json();
+                let linhahtml2 = `<option selected>Escolha o que</option>`
+                console.log(info2);
+                info2.forEach(livro => {
+                    linhahtml2 += `
+                        <option id="${livro.bookId}" >${livro.titulo}</option>
+                    `
+                });
+                document.getElementById("livros").innerHTML = linhahtml2
+            });
+        
+            document.getElementById("btnEnviarEmprestimo").addEventListener("click", async function(){
+                const selectDeUsuarios = document.getElementById("emprestantes");
+                const opcaoSelecionada = selectDeUsuarios.options[selectDeUsuarios.selectedIndex];
+                const idDoUsuarioSelecionado = opcaoSelecionada.id;
+
+                const selectDeLivros = document.getElementById("livros");
+                const opcaoSelecionada2 = selectDeLivros.options[selectDeLivros.selectedIndex];
+                const idDoLivroSelecionado = opcaoSelecionada2.id;
+
+                const dadosParaEmprestimo = {
+                    userId: idDoUsuarioSelecionado,
+                    bookId: idDoLivroSelecionado
+                };
+
+                const response = await fetch("/user/emprestimo/admin", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type":"application/json",
+                        "Authorization":"Bearer " + token
+                    },
+                    body: JSON.stringify(dadosParaEmprestimo)
+                });
+
+                if(response.status == 200){
+                    pegarLista();
+                    document.getElementById("fecharModalEmprestimo").click();
+                    var toastElement = document.getElementById("avisoEmprestimoSucess");
+                    var toastSucesso = new bootstrap.Toast(toastElement);
+                    toastSucesso.show;
+                }
+
+                
             });
         </script>
     </html>

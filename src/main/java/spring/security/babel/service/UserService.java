@@ -7,7 +7,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import spring.security.babel.controler.dtos.CreateAdmDto;
-import spring.security.babel.controler.dtos.CreateEmprestimoDto;
 import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.DadosGeraisDeEmprestimoDto;
 import spring.security.babel.controler.dtos.EmprestimoAllInfoDto;
@@ -157,10 +155,10 @@ public class UserService {
         }
     }
 
-    public void associarPessoa_Livro_ById(String userId, CreateEmprestimoDto emprestimoRequestDto) {
+    public void associarPessoa_Livro_ById(String userId, String bookId) {
         var user = userRepository.findById(UUID.fromString(userId))
                 .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND, "usuario ou livro inexistente")));
-        var book = bookRepository.findById(UUID.fromString(emprestimoRequestDto.bookId()))
+        var book = bookRepository.findById(UUID.fromString(bookId))
                 .orElseThrow(() -> (new ResponseStatusException(HttpStatus.NOT_FOUND, "usuario ou livro inexistente")));
 
         if (book.getEstoque() <= book.getEmprestimos().size()) {

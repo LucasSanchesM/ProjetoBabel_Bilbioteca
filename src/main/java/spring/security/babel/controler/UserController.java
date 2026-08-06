@@ -16,7 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletResponse;
 import spring.security.babel.controler.dtos.CreateAdmDto;
-import spring.security.babel.controler.dtos.CreateEmprestimoDto;
+import spring.security.babel.controler.dtos.CreateEmprestimoAdminDto;
+import spring.security.babel.controler.dtos.CreateEmprestimoBasicDto;
 import spring.security.babel.controler.dtos.CreateUserDto;
 import spring.security.babel.controler.dtos.EmprestimoAllInfoDto;
 import spring.security.babel.controler.dtos.EmprestimosByUserIdDto;
@@ -90,13 +91,21 @@ public class UserController {
 
     @PostMapping("/emprestimo")
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC', 'SCOPE_SUPERVISOR')")
-    public ResponseEntity<Void> emprestarLivro(@AuthenticationPrincipal Jwt jwt, @RequestBody CreateEmprestimoDto emprestimoRequestDto) {
+    public ResponseEntity<Void> emprestarLivroBase(@AuthenticationPrincipal Jwt jwt, @RequestBody CreateEmprestimoBasicDto emprestimoRequestDto) {
         String userId = jwt.getSubject();
-        userService.associarPessoa_Livro_ById(userId, emprestimoRequestDto);
+        userService.associarPessoa_Livro_ById(userId, emprestimoRequestDto.bookId());
         
         return ResponseEntity.ok().build();
     }
     
+    @PostMapping("/emprestimo/admin")
+    @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
+    public ResponseEntity<Void> emprestarLivroAdmin(@RequestBody CreateEmprestimoAdminDto emprestimoRequestDto) {
+        userService.associarPessoa_Livro_ById(emprestimoRequestDto.userId(), emprestimoRequestDto.bookId());
+        
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/emprestimo")
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_BASIC', 'SCOPE_SUPERVISOR')")
     public ResponseEntity<List<EmprestimosByUserIdDto>> verEmprestimoPeloUsuario(@AuthenticationPrincipal Jwt jwt) {
