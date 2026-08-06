@@ -289,6 +289,29 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!--Modal de adicionar emprestimo-->
+                        <div class="modal fade" id="modalAddEmprestimo" tabindex="-1" aria-labelledby="modalDeEmprestimos">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <div class="modal-title" fs-5>Adicionar Empréstimo</div>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form id="dadosDeCadastroEmprestimo">
+                                            <div class="mb-3">
+                                                <label for="emprestantes" class="form-label">Emprestante</label>
+                                                <select id="emprestantes" class="form-select" aria-label="selectDeUsuario">
+                                                    <option selected>Escolha quem</option>
+                                                </select>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
                     <!--Seção para gerenciar Livros-->
                     <section id="gerenciarLivros">
                         <div class="container mt-5">
@@ -345,12 +368,14 @@
                         </div>
                     </section>
 
+
+
                     <!--Seção para gerenciar Emprestimo-->
                     <section id="gerenciarEmprestimos" class="d-none">
                         <div class="container mt-5">
                             <div class="card shadow border-0">
                                 <div class="card-body">
-                                    <button type="button" class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="">Adicionar Emprestimo</button>
+                                    <button id="btnAddEmprestimo" type="button" class="btn btn-primary mb-2" data-bs-toggle="modal" data-bs-target="#modalAddEmprestimo">Adicionar Emprestimo</button>
 
                                 <!--Tabela de exição de dados de cadastro de emprestimos-->
                                 <table class="table table-striped">
@@ -1038,7 +1063,9 @@
                     }
                 }
             });
-        
+            
+
+            //responsavel por botoões de gerenciamento do emprestimo
             document.getElementById("corpoTabelaEmprestimos").addEventListener("click", async function(evento){
                 const btnDetalhes = evento.target.closest(".btn-ver-mais");
 
@@ -1118,6 +1145,25 @@
                     instanciaModal.show();
 
                 }
-            })
+            });
+
+            document.getElementById("btnAddEmprestimo").addEventListener("click", async function(){
+                const response = await fetch("/user/listar", {
+                    method: "GEt",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+                const info = await response.json();
+                let linhaHtml
+                info.forEach((usuario) =>{
+
+                    linhaHtml += `
+                        <option id="${usuario.userId}" >${usuario.nome}</option>
+                    ` 
+                });
+
+                document.getElementById("emprestantes").innerHTML = linhaHtml;
+            });
         </script>
     </html>
