@@ -41,6 +41,7 @@ public class Book {
     @ManyToMany(mappedBy = "book")
     private List<Emprestimo> emprestimos;
 
+    @Column(name = "obetencao")
     private Date obtencao;
 
     @Column(name = "creation_timestamp")

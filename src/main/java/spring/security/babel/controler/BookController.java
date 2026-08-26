@@ -1,5 +1,6 @@
 package spring.security.babel.controler;
 
+import java.io.IOException;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -11,7 +12,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import spring.security.babel.controler.dtos.BookResponseDto;
 import spring.security.babel.controler.dtos.CreateBookDto;
@@ -35,8 +38,8 @@ public class BookController {
 
     @PostMapping()
     @PreAuthorize("hasAnyAuthority('SCOPE_ADMIN', 'SCOPE_SUPERVISOR')")
-    public ResponseEntity<Void> criarLivro(@RequestBody CreateBookDto createBookDto) {
-        bookService.criarLivro(createBookDto);
+    public ResponseEntity<Void> criarLivro(@RequestPart("createBookDto") CreateBookDto createBookDto, @RequestPart(value="file", required=false) MultipartFile file) throws IOException {
+        bookService.criarLivro(createBookDto, file);
         
         return ResponseEntity.ok().build();
     }

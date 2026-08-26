@@ -4,6 +4,12 @@ jwt:
   private:
     key: "classpath:app.key"
 
+
+cloudinary:
+  cloud-name: "nhxm2mrp"
+  api-key: "631645984249521"
+  api-secret: "blkRjx1ZJXs9YkCX7Jlk3i5bc8c"
+
 spring:
   web:
     error:

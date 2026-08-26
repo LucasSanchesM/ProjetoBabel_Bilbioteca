@@ -44,6 +44,7 @@ public class SystemConfig {
             .requestMatchers("/error").permitAll()
             .requestMatchers("/dashboard_admin.html").permitAll()
             .requestMatchers("/images/logo.svg").permitAll()
+            .requestMatchers(HttpMethod.GET, "/images/**").permitAll()
             .anyRequest().authenticated())
             .csrf(csrf-> csrf.disable())
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))

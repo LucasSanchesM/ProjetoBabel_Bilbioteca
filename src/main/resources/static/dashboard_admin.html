@@ -100,6 +100,9 @@
                                                 <label for="obtencao" class="col-form-label">Obtenção</label>
                                                 <input type="date" class="form-control" id="obtencao" required>
 
+                                                <label for="capa" class="col-form-label">Capa</label>
+                                                <input type="file" class="form-control" id="capa" placeholder="insira o seu arquivo de imagem" accept="image/png, image/jpeg, image/webp">
+
                                                 <div id="mensagemSucessoAdd" class="alert alert-success mt-2 d-none" role="alert">Cadastro realizado com sucesso</div>
                                                 <div id="mensagemFalhaAdd" class="alert alert-danger d-none" role="alert">Não foi possivel realizar o cadastro</div>
 
@@ -235,7 +238,7 @@
                         
                         <!--Modal de ver detalhes de livro-->
                         <div class="modal fade" id="modalDetalhesBook">
-                            <div class="modal-dialog">
+                            <div class="modal-dialog modal-lg">
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <div class="modal-title fs-5">Detalhes</div>
@@ -458,13 +461,20 @@
                     obtencao: obtencao
                 };
 
+                const arquivoDeImagem =  document.getElementById("capa").files[0];
+
+                const formData = new FormData();
+
+                formData.append("createBookDto", new Blob([JSON.stringify(dadosRequest)], {type: "application/json"}));
+
+                formData.append("file", arquivoDeImagem);
+
                 const response = await fetch("/books", {
                     method: "POST",
                     headers:{
-                        "Content-Type": "application/json",
                         "Authorization": "Bearer " + token
                     },
-                    body: JSON.stringify(dadosRequest)
+                    body: formData
                 });
                 if(response.status == 401){
                         const modalWarning = document.getElementById("modal_tokenExpirado");
@@ -479,6 +489,8 @@
                     document.getElementById("mensagemFalhaAdd").classList.remove("d-none");
                 }
                 
+
+
             });
 
             formAddBook.addEventListener("input", async function(){
@@ -733,43 +745,80 @@
                     dateStyle: 'short',
                     timeStyle: 'short'
                     }).format(registroSistema);
+                    
+                    const capaLivro = await fetch(`/images/${botaoDetalhes.dataset.id}`, {
+                        method: "GET",
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        }
+                    });
+                    const capaUrl = await capaLivro.json();
+                    console.log(capaUrl);
                     const linhahtml = `
-                                        <ul class= "list-group list-group-flush">
-                                            <li class= "list-group-item">
-                                                <i class="bi bi-upc-scan me-3"></i><strong>ISBN: </strong>${livro.isbn}
-                                            </li>
+                        <div class="row align-items-start">
 
-                                            <li class= "list-group-item">
-                                                <i class="bi bi-book me-3"></i><strong>Titulo: </strong>${livro.titulo}
-                                            </li>
+                            <!-- Coluna da Esquerda: Imagem -->
+                            <div class="col-md-4 text-center mb-3 mb-md-0">
+                                <img id="modalCapaLivro" 
+                                    src="${capaUrl.urlImage}" 
+                                    alt="Capa do Livro" 
+                                    class="img-fluid rounded shadow-sm" 
+                                    style="
+                                        max-height: 300px;
+                                        width: auto;
+                                        object-fit: cover;
+                                    "/>
+                            </div>
 
-                                            <li class= "list-group-item">
-                                                <i class="bi bi-person me-3"></i><strong>Autor: </strong>${livro.autor}
-                                            </li>
+                            <!-- Coluna da Direita: informações -->
+                            <div class="col-md-8">
+                                <ul class="list-group list-group-flush">
 
-                                            <li class= "list-group-item">
-                                                <i class="bi bi-calendar3 me-3"></i><strong>Ano de Publicação: </strong>${livro.anoPubli}
-                                            </li>
-                                            
+                                    <li class="list-group-item">
+                                        <i class="bi bi-upc-scan me-3"></i>
+                                        <strong>ISBN: </strong>${livro.isbn}
+                                    </li>
 
-                                            <li class= "list-group-item">
-                                                <i class="bi bi-calendar-event me-3"></i><strong>Obtenção: </strong>${obtencaoFormatada}
-                                            </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-book me-3"></i>
+                                        <strong>Titulo: </strong>${livro.titulo}
+                                    </li>
 
-                                            <li class= "list-group-item">
-                                                <i class="bi bi-boxes me-3"></i><strong>Estoque: </strong>${livro.estoque}
-                                            </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-person me-3"></i>
+                                        <strong>Autor: </strong>${livro.autor}
+                                    </li>
 
-                                            <li class= "list-group-item">
-                                                <i class="bi bi-clock-history me-3"></i><strong>Registro no Sistema: </strong>${registroSistemaFormatado}
-                                            </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-calendar3 me-3"></i>
+                                        <strong>Ano de Publicação: </strong>${livro.anoPubli}
+                                    </li>
+                                    
+                                    <li class="list-group-item">
+                                        <i class="bi bi-calendar-event me-3"></i>
+                                        <strong>Obtenção: </strong>${obtencaoFormatada}
+                                    </li>
 
-                                            <li class= "list-group-item">
-                                                <i class="bi bi-people me-3"></i><strong>Empréstimos Totais: </strong>${livro.emprestantes.length}
-                                            </li>
-                                            
-                                        </ul>
-                    `
+                                    <li class="list-group-item">
+                                        <i class="bi bi-boxes me-3"></i>
+                                        <strong>Estoque: </strong>${livro.estoque}
+                                    </li>
+
+                                    <li class="list-group-item">
+                                        <i class="bi bi-clock-history me-3"></i>
+                                        <strong>Registro no Sistema: </strong>${registroSistemaFormatado}
+                                    </li>
+
+                                    <li class="list-group-item">
+                                        <i class="bi bi-people me-3"></i>
+                                        <strong>Empréstimos Totais: </strong>${livro.emprestantes.length}
+                                    </li>
+
+                                </ul>
+                            </div>
+
+                        </div>
+                    `;
 
                     document.getElementById("corpoDetalhesBook").innerHTML = linhahtml;
                     const modalDetalhes = document.getElementById("modalDetalhesBook");
